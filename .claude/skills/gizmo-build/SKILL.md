@@ -38,11 +38,16 @@ Structure usually comes out well. The other two are where builds look cheap, so 
 - Pieces that join must touch or overlap slightly, but never share a visible face in the same plane.
 - Use real effects (particles, beams, lights) for anything that moves or glows.
 
-## Meshes are optional
+## Lists first, then meshes
 
-Meshes suit fine detail and natural shapes. Structure stays as parts. If the user hasn't said which they want, ask once before building, along with any other questions. Use parts if they say no or can't answer, and don't ask for small edits. Never install anything.
+Fine detail should ideally be meshes, and so should natural shapes. Structure stays as parts.
 
-With a yes, show one short list of what will be a mesh and what will be parts before building, so the user can change it. Skip the list for small edits.
+Before building anything, sort the whole scene into two short lists and show them, so the user can move things between them:
+
+- **Parts:** the structure.
+- **Meshes:** every small or natural thing, named one by one. Each different shape is one mesh, however many copies it has.
+
+If the user hasn't said whether they want meshes, ask in the same message and recommend yes. If they say no or can't answer, build the second list from parts. Then work through the lists and tick things off, so nothing small gets skipped or rushed. Skip the lists and the question for small edits. Never install anything.
 
 **Making them:** EditableMesh in Studio. Save `references/Loft.luau` once per place with `gizmo.define({ name: "Loft", source })`, then in `run_luau` use `gizmo.lib.Loft`:
 
