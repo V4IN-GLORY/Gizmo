@@ -40,7 +40,7 @@ Structure usually comes out well. The other two are where builds look cheap, so 
 
 ## Meshes are optional
 
-Meshes suit fine detail and natural shapes. Structure stays as parts. Use meshes only when the user asks for them or already has a mesh setup. Otherwise offer once per build, and use parts if they say no or can't answer. Never install anything.
+Meshes suit fine detail and natural shapes. Structure stays as parts. If the user hasn't said which they want, ask once before building, along with any other questions. Use parts if they say no or can't answer, and don't ask for small edits. Never install anything.
 
 With a yes, show one short list of what will be a mesh and what will be parts before building, so the user can change it. Skip the list for small edits.
 
@@ -56,7 +56,6 @@ With a yes, show one short list of what will be a mesh and what will be parts be
 - Each call returns one anchored MeshPart built in place around the origin. Set `Material` and `Color`, group the pieces in a Model, then clone it and use `PivotTo`.
 - Give curved outlines enough points to look round up close. Aim for hundreds of triangles on small things and a few thousand on a centrepiece.
 - Names must be unique per shape, because uploading matches copies by the `GizmoMesh` attribute.
-- If Blender is set up, it can model what this can't. See `references/blender.md`.
 
 ### Previews and uploading
 
@@ -68,7 +67,7 @@ Uploads are permanent and go through moderation, so show close-ups and get one e
 local result, id = AssetService:CreateAssetAsync(part.MeshContent.Object, Enum.AssetType.Mesh, { Name = name, CreatorId = creatorId, CreatorType = creatorType })
 ```
 
-When `result` is `Enum.CreateAssetResult.Success`, make a MeshPart from `Content.fromAssetId(id)` and `ApplyMesh` it onto every MeshPart with the same `GizmoMesh` attribute, keeping each one's `Size`. If an upload is refused, report it. Don't retry the same mesh.
+When `result` is `Enum.CreateAssetResult.Success`, make a MeshPart from `Content.fromAssetId(id)` and `ApplyMesh` it onto every MeshPart with the same `GizmoMesh` attribute, keeping each one's `Size`. Then set `RenderFidelity` to `Precise` on them, because Automatic mangles small meshes even up close, and take the close-ups again. If an upload is refused, report it. Don't retry the same mesh.
 
 ## Review
 
