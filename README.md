@@ -227,7 +227,7 @@ Agents only see `.claude/skills/` while working inside this repo. To use the gui
 
 **6. Optional: meshes for fine detail**
 
-Gizmo builds with parts by default. Small details and natural shapes usually look better as meshes, so agents ask which you want before a scene build. They are made as EditableMeshes in Studio and uploaded through AssetService, only after you say yes. Nothing extra to install.
+Gizmo builds with parts by default. Small details and natural shapes usually look better as meshes, so before a scene build, agents list what will be parts and what will be meshes, and ask if that's fine. They are made as EditableMeshes in Studio and uploaded through AssetService, only after you say yes. Nothing extra to install.
 
 ## How it's laid out
 

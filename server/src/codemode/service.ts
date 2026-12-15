@@ -21,7 +21,7 @@ const ONE_OFF_CODE_RULE =
 const BUILD_DETAIL_RULE =
 	"When building: follow what the user specified, then default to more detail. Big structures suit parts. The small things in a scene and natural or flowing shapes are what usually look bad, " +
 	"so give those real outlines and smooth surfaces, never stacked primitives or stepped edges. Use one part where one would do, and leave no gaps at joints. " +
-	"Before a scene build, if the user hasn't said, ask once whether these should be meshes (EditableMesh, uploaded to their account through AssetService) or parts; use parts if they can't answer. Never install mesh tools.\n\n";
+	"Before building a scene, split everything in it into two short lists and show the user: parts (structure) and meshes (the small and natural things, ideally all of them). If they haven't said, ask once in the same message if meshes are fine (EditableMesh, uploaded to their account through AssetService); use parts if they say no or can't answer. Never install mesh tools.\n\n";
 
 const HYBRID_DIRECT_TOOLS = new Set(["run_luau", "query", "playtest"]);
 
