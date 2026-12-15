@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Greps a subagent's Luau for the CLAUDE.md rules a regex can catch. Not a substitute for reading the diff.
+# Greps a subagent's Luau for style rules a regex can catch. Not a substitute for reading the diff.
+# The rules below are one opinionated style. Edit the two lists to match your project.
 # usage: check-style.sh [files...]   (no args: every .lua/.luau changed vs HEAD)
 set -uo pipefail
 

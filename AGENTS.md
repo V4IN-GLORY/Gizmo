@@ -1,5 +1,8 @@
 # Using Gizmo
 
+If `AGENTS.local.md` exists beside this file, read it before starting. It holds private instructions
+for this checkout.
+
 Before calling a tool, group work whose inputs are already known. Use one call when the tool
 accepts a list. Send independent reads together where the client supports it. Wait when a result
 determines the next input or when actions share mutable Studio state.

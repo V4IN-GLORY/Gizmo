@@ -297,10 +297,10 @@ CHECKED AND FINE
 
 # The deep read — prompt for the Step 3 subagent
 
-After the scan is back, one Opus subagent reads the worst scripts again, more carefully:
+After the scan is back, one subagent on a strong model reads the worst scripts again, more carefully:
 
 ```
-Agent { subagent_type = "general-purpose", model = "opus", effort = "high", description = "deep read", prompt = <below, filled in> }
+subagent { model = <strongest available>, effort = high, description = "deep read", prompt = <below, filled in> }
 ```
 
 The scripts are the shortlist's worst, up to 5: group the rows by file, order the files by their

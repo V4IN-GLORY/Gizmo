@@ -21,7 +21,8 @@ step per line, stacked one-line guards (continue in loops), lookup/dispatch tabl
 duration timers, children as data + hooks, Parent set last, tabs, semicolons in data tables,
 backtick strings, `function X.Method(self: any, ...)`, and comments only where the rules allow.
 Write the hard part, not a trivial part. The subagent copies the shape, so it has to pass
-references/review-checklist.md itself. Run check-style.sh on it before pasting.>
+the project's own rules itself. If the project follows the style in scripts/check-style.sh, run
+that on it before pasting.>
 
 ### Roblox APIs
 For every API the code needs that isn't already used in the repo, or was added or changed since 2024:

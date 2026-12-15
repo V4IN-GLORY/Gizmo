@@ -22,3 +22,7 @@ globalTypes.d.luau
 
 # headless OpenPencil MCP deps
 openpencil-headless/node_modules/
+
+# Private notes and scripts for one checkout
+AGENTS.local.md
+/.local/

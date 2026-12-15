@@ -103,6 +103,6 @@ Events normally fire and move on. `"blocking": true` makes the schedule wait. Us
 - One playtest per Studio window. 200 events per payload.
 - `ctx` values cross as JSON. Instances and functions don't survive; render with `gizmo.Serialize.Render(value)`.
 - All events compile before the clock starts, so a syntax error stops the run up front.
-- Dozens of players, packet loss or frame-exact repeats: use an hrbx playtest (gizmo-headless).
+- Several players with network delay, or frame-exact repeats: use a [gizmo-headless](../gizmo-headless/SKILL.md) playtest if r-engine is installed.
 - Multiplayer (players >= 2) caveat, seen 2026-12-15: the edit window stays `EditModeActive`, so `playtest stop`/`status` and the end-of-timeline stop see nothing and the test server keeps running. The next timeline silently reuses it, with old scripts and old state (check `time()` on the server). End it from a server event: `task.delay(0.3, function() game:GetService("StudioTestService"):EndTest("done") end)`. That closes every peer, so `run_timeline` throws "FAIL -- a context failed"; the full report text is in the error message.
 - `duration` must cover long-running events: the report is taken when it ends, and writes from events still running after that are lost. Rendered ctx values over ~300 chars are truncated, so pack results into one short string key.

@@ -60,7 +60,7 @@ ctx.hit = gizmo.Bench.Summarise(report)
 
 ## Without Studio
 
-Same-frame repeats, many players or packet loss reproduce faster in hrbx (gizmo-headless). Write the repro as a failing playtest `test`, then fix it here against the real engine.
+Same-frame repeats, several players or network delay reproduce faster offline with [gizmo-headless](../gizmo-headless/SKILL.md), if r-engine is installed. Write the repro as a failing playtest, then fix it here against the real engine.
 
 ## Output and errors
 

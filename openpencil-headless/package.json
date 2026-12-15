@@ -1,5 +1,5 @@
 {
-  "name": "@vain/openpencil-headless-mcp",
+  "name": "openpencil-headless-mcp",
   "version": "0.1.0",
   "description": "OpenPencil's MCP tools without the desktop app: one .fig document in memory, every core tool run against it.",
   "type": "module",

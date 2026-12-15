@@ -1,6 +1,6 @@
 # UI reference library
 
-167 full-resolution screens from 19 games with crafted UI, on disk at `~/.gizmo/ui-refs/library/<look>/<game>/`. Each folder has `sheet.jpg` and `sources.json` (url and capture date per file). Every cell shows its number (matching the `NN-` file prefix) and its capture year, orange when it's over two years old. Read the sheet first; open one file only to judge an edge or a stroke weight.
+The screens themselves are not bundled with Gizmo. If `~/.gizmo/ui-refs/library/` is missing, build it first (see "Getting more"), or use the written rules below on their own. A full library is about 167 screens from 19 games with crafted UI, stored as `~/.gizmo/ui-refs/library/<look>/<game>/`. Each folder has `sheet.jpg` and `sources.json` (url and capture date per file). Every cell shows its number (matching the `NN-` file prefix) and its capture year, orange when it's over two years old. Read the sheet first; open one file only to judge an edge or a stroke weight.
 
 Use it for two things: a starting mood board before any searching, and a quick answer to "how do good games get depth here" when a pass looks flat. It's a style reference, never something to trace (see "Match the look, don't copy" in SKILL.md).
 
@@ -24,12 +24,12 @@ Use it for two things: a starting mood board before any searching, and a quick a
 | YouTube, a search | `python scripts/ui-refs.py yt "<game> all menus walkthrough" refs/x --videos 2 --frames 8 --recent` | evenly spaced stills from the newest uploads; prune hard |
 | App Store | `python scripts/ui-refs.py appstore "Clash of Clans" refs/coc` | current marketing shots, full size; a few show UI |
 | Steam store | `python scripts/ui-refs.py steam "Hades" refs/hades --n 12` | current 1920x1080 marketing shots, mostly gameplay |
-| Roblox games | `roblox-game-designer/scripts/refs.py store <universeId> out.jpg` | the game's store screenshots |
+| Roblox games | save the game page's store screenshots into the folder, then `python scripts/ui-refs.py sheet refs/x` | the game's store screenshots |
 | anything the user drops in | `python scripts/ui-refs.py sheet refs/x` | folds hand-added files into the sheet |
 
 **Game UI Database (gameuidatabase.com) sets `ai-input=no` in robots.txt. Never fetch it.** It's the best index there is, so ask the user to browse it and save screenshots into the refs folder, then run `sheet`.
 
-To rebuild the library on a new machine, run `iig game "<game>"` into `~/.gizmo/ui-refs/library/<look>/<slug>` for each iig row below (`appstore` for Clash of Clans, Squad Busters and Hearthstone). Then delete the key-art, credits and gameplay-only cells.
+To build the library, run `iig game "<game>"` into `~/.gizmo/ui-refs/library/<look>/<slug>` for each iig row below (`appstore` for Clash of Clans, Squad Busters and Hearthstone). Then delete the key-art, credits and gameplay-only cells. Cell numbers cited below come from the original library, so yours can differ.
 
 ## What the polished versions do (and the generated look doesn't)
 

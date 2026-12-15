@@ -1,99 +1,79 @@
 ---
 name: gizmo-headless
-description: Run a Roblox game without Studio through headless-rbx (hrbx). Deterministic stepped playtests with many players, specs, exploit and remote-spam scenarios, network lag, replication byte counts, place diffs, and autoresearch climbs scored by hrbx, with every win confirmed back in Studio. Use for headless or CI playtests, deterministic repros, multiplayer or exploit tests, soak and leak tests, bandwidth work, or any optimization needing hundreds of measured tries.
+description: Run a Roblox game without Studio through r-engine. Deterministic playtests with a real server and several clients, specs, exploit and remote-spam scenarios, network delay, leak checks, profiling, comparing Luau variants, and scored optimization loops, with every win confirmed back in Studio. Use for headless or CI playtests, deterministic repros, multiplayer or exploit tests, or any optimization needing hundreds of measured tries.
 ---
 
-# Headless Studio (hrbx)
+# Headless runs (r-engine)
 
-hrbx is Studio's Play / Start Server with no window: real Luau 0.740, the full API, separate server and client peers with real replication, and time that only moves when you step it. It is a separate checkout (`<path-to-hrbx>` below) and is **not** part of Gizmo. Never vendor it in.
+[r-engine](https://github.com/Anime-Vanguards/r-engine) runs Roblox Luau offline: instances, services, a server and real clients with replication between them, on a clock that only moves frame by frame. The same run gives the same output every time. It's a separate, optional install (GPL), so don't copy its code or binary into a project.
 
-| Job | hrbx | Studio + Gizmo |
+| Job | r-engine | Studio + Gizmo |
 |---|---|---|
-| Same repro every time | yes (stepped, `--seed`) | flaky timing |
-| 8 players, lag, loss, spam | one process, seconds | many windows |
-| Hundreds of measured tries | ~0.1–1 s each | minutes each |
-| Replication bytes, remote and instance counts | exact | estimates |
-| Plain Luau, Vector3, CFrame, `--!native` timing | close to Roblox | the truth |
-| Instance call timing (properties, attributes, raycasts) | **5–20x off** | the truth |
-| Visuals, real physics, mesh collision | no | yes |
+| Same repro every time | yes | timing varies |
+| Several players, delay, remote spam | one process, usually under a second | many windows |
+| Hundreds of measured tries | yes | minutes each |
+| Script cost | an estimate of a client's, with its error band printed | the truth |
+| Looks, sound, terrain collision, pathfinding, text filter, packet loss | no | yes |
 
 ## Setup
 
-```bash
-export HRBX="<path-to-hrbx>/target/release/hrbx.exe"
-# after pulling the runtime: cargo build --release -p hrbx-cli, then re-apply references/local-patches.md
-```
+Get `r-engine` on `PATH` from its [releases](https://github.com/Anime-Vanguards/r-engine/releases) (Windows x64, Linux x64, macOS arm64) and check `r-engine --version`. Written against 0.29.0. If a flag is refused, read that version's [docs/cli.md](https://github.com/Anime-Vanguards/r-engine/blob/main/docs/cli.md).
 
-For interactive poking, register its MCP **per project**, since it binds one place: `claude mcp add hrbx -s local -- "$HRBX" mcp C:/Temp/hrbx/<game>.rbxl --edit` (45 tools). Scripted work is cheaper through the CLI.
+## Getting a game in
 
-## Getting a real game in
-
-1. **Code:** `rojo build default.project.json -o C:/Temp/hrbx/<game>.rbxl` with real Rojo. hrbx's own Rojo loader fails on real projects.
-2. **Studio-only content** (map, Lighting): Gizmo's `export_rbxm`, one call per service (`{ name = "<game>-Workspace", service = "Workspace" }`) or exact `paths`. Not robloxstudio's `export_rbxm`, which refuses services and can't tell duplicate names apart. Then merge:
+1. **Code:** `--rojo default.project.json` mounts the project straight from disk. No build needed.
+2. **Studio-only content** (a map, Lighting): Gizmo's `export_rbxm` with the file named after the service, like `{ name = "Workspace", service = "Workspace" }`. Then add `--snapshot ~/.gizmo/files/Workspace.rbxm`. A file with any other name is skipped with a warning. Export again when the map changes, and after switching games, since the file keeps that name.
+3. **Boot check:** the place's own scripts on a server and one client, no harness:
    ```bash
-   lune run .claude/skills/gizmo-headless/scripts/assemble-place.luau \
-     C:/Temp/hrbx/<game>.rbxl C:/Temp/hrbx/<game>-full.rbxl \
-     Workspace=$HOME/.gizmo/files/<game>-Workspace.rbxm Lighting=$HOME/.gizmo/files/<game>-Lighting.rbxm
+   r-engine run --rojo default.project.json --run-context loopback --physics on --seconds 10
    ```
-   Roots already in the Rojo build are skipped, so disk code wins. Terrain voxels and service properties don't come across.
-3. Run from a scratch folder like `C:/Temp/hrbx`. DataStores and logs land in `.hrbx/` there.
-4. Boot check: `"$HRBX" run <game>-full.rbxl --time 10`. `Map is not a valid member of Workspace` means step 2 missed something.
+
+A game with no Rojo project can be saved from Studio as a file and loaded with `--snapshot game.rbxl`.
 
 ## Commands
 
 | Command | Use |
 |---|---|
-| `hrbx exec PLACE "--code=<luau>"` | command bar, returns JSON. Always the `--code=` form (code starting `--` parses as a flag) |
-| `hrbx run PLACE --time S [--save OUT] [--fail-on-error]` | server scripts for S game seconds |
-| `hrbx test PLACE [--filter P] [--reporter json]` | `*.spec` modules, exit 1 on failure |
-| `hrbx playtest SCRIPT --place PLACE` | scripted multiplayer session, exit 1 if a `test` fails |
-| `hrbx diff A B [--json]` | what a run changed, per instance |
-| `hrbx serve PLACE --port N --control N` | real TCP server plus JSON-RPC control (see Safety) |
+| `r-engine run --harness H.luau --run-context server` | server only. `Context.Join()` lets a player in |
+| `r-engine run --harness H.luau --run-context loopback` | server plus a real client, remotes both ways |
+| `... --client-profile '[{"identity":{"userId":41}},{"identity":{"userId":93}}]'` | one real client per entry |
+| `... --latency 6` | frames each message takes, each way (6 is 100 ms at 60 fps) |
+| `... --physics on` | characters, touches, contacts. Off by default |
+| `... --profile all --profile-out <dir>` | work per function and line, allocations, heap |
+| `r-engine profile diff <before> <after>` | what changed between two profiles |
+| `r-engine profile try variants.luau` | compare implementations over growing sizes |
 
-```lua
-local alice = session.spawn("Alice", 1001)   -- in-process client with its own VM
-session.step(1)                              -- or session.frames(n)
-session.network(120, 0.05, 20)               -- latency ms, loss, jitter ms
-alice:exec("return game.Players.LocalPlayer.PlayerGui.Main.Coins.Text")
-alice:tap("E") alice:move({1, 0, 0}, 2) alice:moveTo({0, 3, 40}) alice:jump()
-alice:gui("PlayerGui.Shop.Buy") alice:click("Workspace.Bell") alice:prompt("Workspace.Door.ProximityPrompt")
-alice:fire(path, ...) alice:invoke(path, ...) alice:spam(path, 500, ...)
-server.exec(code) server.get(path) server.set(path, prop, value) server.logs({ "error" })
-session.stats() session.waitFor(fn, 2, "message") session.save("after.rbxl")
-test("name", function() expectEq(actual, expected) end)
-```
+A harness returns `function(Context)`, or `{ Server = ..., Client = ... }` in loopback. `Context` also fails or delays DataStore and teleport requests (`OnRequest`), seeds saved data (`SetClientProfile`), spies on methods (`Replace`) and lists live threads and connections (`Census`).
+
+Copy a template and change the marked parts:
+
+- `templates/playtest.luau`: boots the game's scripts on both sides, then plays and asserts.
+- `templates/specs.luau`: runs every `*.spec` module.
+- `templates/what-if.luau`: variants for `profile try`.
+
+## Reading a result
+
+stdout is one JSON summary: `status`, `errors`, `output` (every line with its time and side) and `loopback` message counts.
+
+- Exit 1 means the harness itself failed. **An error in a game script still exits 0**, so check `errors` too.
+- **A harness cut off by `--seconds` also exits 0**, sometimes with status `ok`, so its last asserts never ran. Print a line at the end and check it's in `output`.
+- `unemulated` lists members r-engine doesn't simulate that the run used. Don't trust anything that depends on them. `--unemulated error` makes them raise. It doesn't list everything: pathfinding just answers `NoPath`.
 
 ## Use cases
 
-- **Debugging:** step to the frame before the bug, then `exec` the real module state (`require` hits that peer's cache). `run --save` plus `diff` shows what changed. `server.logs` gives stack traces.
-- **Playtesting and bug fixing:** write the repro as a failing `test` in a playtest script, fix until it passes, keep it as a regression check next to the game's specs. Specs never ship.
-- **Exploits:** `spam` a remote 500 times a frame, `invoke` with wrong types, `fire` at another player's objects, kick or remove players mid-action. Assert the server stayed sane.
-- **Optimization:** hrbx *searches*, Studio *confirms*. Every speed win goes through gizmo-optimization (`Profile.Compare`, `try_scripts`, `apply_fix`). Good scores: replication bytes per player-second (`templates/replication.playtest.luau`), remote events, property updates, instances per round, heap and instance growth over a long soak, and pure-Luau µs per call (`templates/bench.exec.luau`). Long climbs: `references/autoresearch.md`.
-
-## What timings mean
-
-`--!native` scripts run through codegen and the rest in the interpreter, like Roblox. Vector3 and CFrame math time close to Roblox. Instance calls cost 5–20x more, and not by a fixed factor, so swapping one for another can rank backwards. Tables are cheaper than in Roblox, so allocation wins look smaller. Per-op table: `references/timings.md`.
-
-- Time scores only rank changes to the *shape* of the work: fewer passes, no sort, less work per item. Never climb on Instance call swaps.
-- Prefer count scores (bytes, remote calls, property updates, instances, errors). They're exact in both runtimes.
-- Re-measure every timing win in Studio (gizmo-optimization Step 10) and report the Studio number.
-- `gcinfo()` reads the live heap, not total allocations. Compare A vs B under the same harness only.
+- **Debugging:** write the repro as a failing playtest, fix until it passes, keep it next to the game's specs. Specs never ship.
+- **Exploits:** spam a remote, send wrong types, act on another player's objects, leave mid-action (`Context.Leave`). Assert the server's state stayed right.
+- **Saving:** make a DataStore call slow or fail through `OnRequest` and check nothing is lost or duplicated.
+- **Leaks:** join and leave players in a loop and compare `Context.Census` before and after.
+- **Optimization:** search here, confirm in Studio. Every speed win goes through gizmo-optimization (`Profile.Compare`, `try_scripts`, `apply_fix`), and the Studio number is the one you report. For long loops see [references/search-loop.md](references/search-loop.md).
 
 ## Gotchas
 
-- The local build carries patches (safeenv, codegen for `--!native` only, Vector3 fastcalls, raw metamethods, tagged CFrame). Re-apply them after pulling upstream and run their checks: `references/local-patches.md`.
-- Check a client error against a Studio playtest before chasing it. hrbx still differs in places.
-- A Rojo-only place has no map, so scripts indexing `workspace.Map` error at startup.
-- Physics is basic: no torque, meshes collide as boxes, constraints unsolved. Don't trust physics-driven logic.
-- Actors run on one thread (`task.desynchronize` is a no-op), so parallel Luau wins can't be measured.
-- `loadstring` needs `ServerScriptService.LoadStringEnabled`, like Roblox.
-- The lune merge may write a few default properties (`Anchored = false` in `diff`). Harmless.
-- On Windows, autoresearch evaluators run in cmd. `--shell bash` may hit WSL bash with no `python`.
-
-## Safety
-
-Audited 2026-11-03: no build scripts, telemetry or outbound network unless asked, and Luau has no file access.
-- `serve --control` opens JSON-RPC on 127.0.0.1 with **no auth and no Origin check**. Any local process or browser page can run `lua.exec` and `place.save` to any path. Only run it while using it.
-- `serve --port` binds `0.0.0.0` (your LAN). Firewall it or skip `--port`.
-- `--allow-http` makes real HttpService requests. Off by default.
-- `hrbx verify-roblox` uploads a place version with your Open Cloud key. That's publishing, so ask first.
+- With a harness, the game's scripts don't start on their own, so remotes have no handlers and `InvokeServer` never returns. The playtest template starts them.
+- A Rojo-only run has no map, so scripts indexing `workspace.Map` fail at startup.
+- There's no device input. Call the function or fire the remote the input would.
+- Spring, rope and rod constraints only work with `--physics-solver nextgen`.
+- Meshes are boxes to overlap queries and to raycasts with physics off.
+- With physics on, moving characters add to the message counts.
+- HTTP requests never leave the machine. DataStores live in memory for that run only.
+- Check a surprising result against a Studio playtest before chasing it.

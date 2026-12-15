@@ -86,9 +86,8 @@ Tool.Definition = {
 	description = "Saves part of the open place as a .rbxm at ~/.gizmo/files/<name>.rbxm. Pass "
 		.. "`service` to export every child of a service (Workspace, Lighting, ...). Duplicate names "
 		.. "are fine, and Terrain, Camera and non-Archivable children are skipped. Or pass `paths` "
-		.. "for exact instances. Made for loading a place into the headless runtime: merge the file "
-		.. "into a Rojo build with the gizmo-headless skill's assemble-place.luau. Changes nothing "
-		.. "in the place.",
+		.. "for exact instances. Use it to take Studio-only content, like a map, out to "
+		.. "tools that read .rbxm files. Changes nothing in the place.",
 	inputSchema = {
 		type = "object",
 		properties = {

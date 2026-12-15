@@ -221,6 +221,10 @@ Click **Gizmo → Panel** in Studio's Plugins toolbar, paste the token, and hit 
 
 > Want to update later? Use the **Updates** section right inside the Studio panel to pull server updates and hot-reload `Gizmo.rbxmx` without touching the plugins folder again.
 
+**5. Optional: use the skills in your own game**
+
+Agents only see `.claude/skills/` while working inside this repo. To use the guides in your own project, copy the `gizmo-*` folders into that project's `.claude/skills/`, or into `~/.claude/skills/` to have them everywhere. Gizmo works without them. `gizmo-icons` still runs its scripts from your Gizmo clone.
+
 ## How it's laid out
 
 - `server/` — MCP server, QuickJS Code Mode sandbox, detached bridge daemon, auth, UI rasterizer, and updaters.
@@ -259,7 +263,7 @@ Every tool is callable as `await gizmo.<name>(args)` in Code Mode (or directly i
 | `search_scripts` | Luau pattern search across scripts, plus optional `drift: true` Studio-vs-disk diff. |
 | `count_lines` | Script line counts (largest first) with a hot-loop indicator. |
 | `get_logs` | Buffered Studio Output since plugin load. |
-| `export_rbxm` | Saves instances to `~/.gizmo/files/<name>.rbxm` for headless runs. |
+| `export_rbxm` | Saves instances to `~/.gizmo/files/<name>.rbxm` for use outside Studio, like headless runs. |
 | `print` | Prints to Studio Output. |
 | **UI** · `gizmo-ui`, `gizmo-styling`, `gizmo-visual-loop`, `gizmo-polish`, `gizmo-icons` | |
 | `mount_story` | Mounts a UI Labs `*.story` into `StarterGui.GizmoStory`, with optional audit and screenshot. |
@@ -306,10 +310,10 @@ claude mcp add gizmo -e GIZMO_PROJECT="D:/MyGame/default.project.json" -- node "
 | `ROBLOX_API_KEY` | `~/.gizmo/roblox-api-key` | Open Cloud key (assets read/write) for `upload_image`. |
 | `ROBLOX_GROUP_ID` | — | Upload image assets under a group instead of your user. |
 
-## Icons & Headless testing
+## Icons & headless testing
 
 - **Icons:** `.mcp.json` registers `openpencil-headless/` (`~/.gizmo/design` by default, or `OPENPENCIL_MCP_ROOT`). Batch-rasterize SVGs at 4096px with `node server/scripts/icons.mjs spec.json`, then upload with `upload_image`.
-- **Headless (`hrbx`):** [headless-rbx](https://github.com/mattydou/headless-studio) runs stepped playtests and specs without opening Studio. Build `hrbx-cli` (`cargo build --release -p hrbx-cli`), point `HRBX` at it, and see `.claude/skills/gizmo-headless/SKILL.md`.
+- **Headless testing:** [r-engine](https://github.com/Anime-Vanguards/r-engine) runs playtests and specs without opening Studio. It's a separate, optional install. Put it on your `PATH` and see `.claude/skills/gizmo-headless/SKILL.md`.
 
 ## Troubleshooting
 

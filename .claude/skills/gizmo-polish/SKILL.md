@@ -53,8 +53,8 @@ Prompts and dispatch recipes, word for word: `references/critic-panel.md`.
 
 | critic | model | sees | gives |
 |---|---|---|---|
-| static A | Opus (native Agent tool) | stills, grayscale, phone copy, picked refs | gizmo-visual-loop's critique prompt, scores + topFix |
-| static B | another family (Gemini 4 Neon, high thinking, via `delegate_task`) | the same files | the same prompt |
+| static A | a strong vision model | stills, grayscale, phone copy, picked refs | gizmo-visual-loop's critique prompt, scores + topFix |
+| static B | a vision model from another family, if you have one | the same files | the same prompt |
 | motion | either | filmstrips of every animated state | per-frame readability, timing, noise, scores + topFix |
 | restraint | either | stills + filmstrips | what to remove or tone down, ranked |
 
@@ -62,7 +62,7 @@ Prompts and dispatch recipes, word for word: `references/critic-panel.md`.
 - **Merge by the lower score** per category. A spread of 3+ means look yourself before fixing.
 - **Blind every time**: no intent, code or earlier scores, same prompt. One `scores.jsonl` line per critic with a `"critic"` field.
 - **Restraint runs from the first pass with effects.** It's the only critic that rewards removal, and users agree with it most.
-- **Critics only read image files.** Studio and Gizmo stay with the orchestrator. Some subagents (Gemini via Antigravity) have no Studio tools at all.
+- **Critics only read image files.** Studio and Gizmo stay with the orchestrator. Some subagents have no Studio tools at all.
 
 ## Capturing
 

@@ -58,7 +58,7 @@ Find the workload that misses the target, measure it, and compare the smallest u
 |---|---|
 | Whole-game discovery, startup, labeling, multi-client baseline, ranking | [Full-game sweep](references/full-game-sweep.md) |
 | Input data, capture sizing, custom scopes, reading reports, full old-vs-new timeline | [Profiling how-to](references/profiling-howto.md) |
-| Impact review, thresholds, candidate testing, apply and rollback, headless | [Candidate workflow](references/candidate-workflow.md) |
+| Impact review, thresholds, candidate testing, apply and rollback | [Candidate workflow](references/candidate-workflow.md) |
 | Hot-path patterns and fixes | [Antipatterns](references/antipatterns.md) |
 | Missing labels, failed sync, odd numbers | [Gotchas](references/gotchas.md) |
 | LibMP API, profiler scopes, standalone example | [guide](references/libmp-guide.md), [API](references/libmp-api.md), [scopes](references/scopes/INDEX.md), [examples](references/examples/) |

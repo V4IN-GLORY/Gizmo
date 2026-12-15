@@ -6,14 +6,14 @@ Four critics. The two static critics use gizmo-visual-loop's `references/critiqu
 
 Send every critic in the same turn so they run in parallel.
 
-- **Opus:** the native `Agent` tool, `model: "opus"`, `run_in_background: false` when the next step waits on it. The prompt is the filled-in critique text.
-- **Another model family:** in T3 Code, call `orchestrator_capabilities` once per thread, then `delegate_task` with Gemini 4 Neon at high thinking (Antigravity). Outside T3 Code, use whatever second family the harness offers. If there isn't one, run two Opus critics and say in the log that the panel is single-family.
+- **First critic:** a strong vision model, through your harness's subagent tool. Wait for it when the next step needs the result. The prompt is the filled-in critique text.
+- **Second critic:** a vision model from another family, if your harness offers one. If it doesn't, run the first model twice and say in the log that the panel is single-family.
 - Each critic writes its JSON line to its own file (`critique-<who>-<kind>.json`). The orchestrator reads those files rather than parsing a chat reply.
 - If a critic can't read a file, it has to say so and stop, not score from guesses. Check that every path exists before you dispatch.
 
 ## Merging
 
-1. One line per critic goes into `scores.jsonl` with `"critic":"opus"` / `"neon"` / `"motion"` / `"restraint"`.
+1. One line per critic goes into `scores.jsonl` with `"critic":"static-a"` / `"static-b"` / `"motion"` / `"restraint"`.
 2. For each category, the panel score is the **lower** of the two static critics.
 3. A spread of 3+ on one category: open the renders yourself and decide which critic is right before fixing anything.
 4. The fix list for the next pass, in order: failed gates, then motion problems that hide info, then the panel's lowest category (gizmo-visual-loop order: silhouette → proportions → colour → craft → detail), then the restraint cuts.

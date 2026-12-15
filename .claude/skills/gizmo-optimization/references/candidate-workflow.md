@@ -398,14 +398,13 @@ After the ledger write, one of three things, and say which:
   checks are not a substitute for a human deciding on a large change or playing the game with the
   new code in.
 
+## Keeping this skill current
+
 ## Searching headless first
 
-When a fix needs many measured tries (a hot pure-Luau function, replication bytes, a leak), search in hrbx
-with gizmo-headless and autoresearch, then bring the winner back here from Step 10. hrbx times Roblox
-datatype work (even Vector3 `.X` reads) 5-20x too slow, so its time scores only rank changes to the
-shape of the work. Counts (bytes, remote calls, property updates) carry over exactly.
-
-## Keeping this skill current
+When a fix needs many measured tries (a hot pure-Luau function, remote calls, a leak) and r-engine is
+installed, search with [gizmo-headless](../../gizmo-headless/SKILL.md), then bring the winner back here from
+Step 10. Its costs are an estimate, so the Studio number decides.
 
 When a pass turns up a pitfall this file doesn't cover, a mistake it should have stopped, or a
 step the loop is missing, edit the skill before you move to the next script. Not at the end of

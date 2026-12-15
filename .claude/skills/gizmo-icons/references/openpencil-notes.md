@@ -26,5 +26,5 @@ Core's raster export failed on Windows (`ENOENT C:\C:\...canvaskit.wasm`). `open
 - **A `\b` in a regex became a backspace byte** through a shell heredoc. `cat -A` shows `^H`. Write regex edits with Write/Edit, not sed or heredocs.
 - **EditableImage icons all went blank on a plugin reload** with no property saying why. The answer was uploaded assets.
 - **"The icon looks off" was the number beside it**: a default-valued rule never reached the client. Run `inspect_style context=client` on the neighbouring label before touching art.
-- **A running Gizmo server doesn't have code you just wrote.** Server changes go live after a restart; test `dist` with `node -e 'import("file:///.../dist/x.js")'` until then. Plugin changes need `rojo build plugin.project.json -o %LOCALAPPDATA%/Roblox/Plugins/Gizmo.rbxmx` and a re-add. Run `luau-lsp analyze` on a new tool first.
+- **A running Gizmo server doesn't have code you just wrote.** Server changes go live after a restart; test `dist` with `node -e 'import("file:///.../dist/x.js")'` until then. Plugin changes need `rojo build plugin.project.json -o <Studio plugins folder>/Gizmo.rbxmx` and a re-add. Run `luau-lsp analyze` on a new tool first.
 - **Big data out of Studio** goes through the gprx sink: `gizmo.Render({ kind = "gprx", data = base64 }, name)` writes `~/.gizmo/profiles/name.gprx`.
