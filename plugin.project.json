@@ -1,0 +1,6 @@
+{
+  "name": "Gizmo",
+  "tree": {
+    "$path": "src/plugin"
+  }
+}

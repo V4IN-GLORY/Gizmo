@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "open-pencil": {
+      "command": "node",
+      "args": ["openpencil-headless/index.mjs"]
+    }
+  }
+}

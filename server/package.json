@@ -1,0 +1,32 @@
+{
+  "name": "gizmo-server",
+  "version": "0.1.2",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "gizmo": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "tsc && node --test dist/**/*.test.js scripts/test-*.mjs",
+    "watch": "tsc --watch",
+    "start": "node dist/index.js",
+    "fake-plugin": "node scripts/fake-plugin.mjs",
+    "token": "node scripts/print-token.mjs",
+    "probe": "node scripts/probe.mjs",
+    "inspect": "npx @modelcontextprotocol/inspector node dist/index.js",
+    "build:plugin": "rojo build ../plugin.project.json -o ../Gizmo.rbxmx"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "quickjs-emscripten": "^0.32.0",
+    "ws": "^8.18.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/ws": "^8.5.13",
+    "typescript": "^5.7.2"
+  },
+  "private": true
+}

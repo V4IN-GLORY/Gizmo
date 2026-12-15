@@ -1,0 +1,24 @@
+# Project place file
+/Gizmo.rbxlx
+
+# Roblox Studio lock files
+/*.rbxlx.lock
+/*.rbxl.lock
+
+sourcemap.json
+
+# Editor settings
+.vscode/
+
+# TypeScript MCP server
+server/node_modules/
+server/dist/
+
+# luau-lsp type definitions, downloaded not authored
+globalTypes.d.luau
+
+# root package
+/node_modules/
+
+# headless OpenPencil MCP deps
+openpencil-headless/node_modules/
