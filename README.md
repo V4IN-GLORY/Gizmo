@@ -223,13 +223,11 @@ Click **Gizmo → Panel** in Studio's Plugins toolbar, paste the token, and hit 
 
 **5. Optional: use the skills in your own game**
 
-Agents only see `.claude/skills/` while working inside this repo. To use the guides in your own project, copy the `gizmo-*` folders into that project's `.claude/skills/`, or into `~/.claude/skills/` to have them everywhere. Gizmo works without them. `gizmo-icons` and `gizmo-build` still run their scripts from your Gizmo clone.
+Agents only see `.claude/skills/` while working inside this repo. To use the guides in your own project, copy the `gizmo-*` folders into that project's `.claude/skills/`, or into `~/.claude/skills/` to have them everywhere. Gizmo works without them. `gizmo-icons` still runs its script from your Gizmo clone.
 
 **6. Optional: meshes for fine detail**
 
-Gizmo builds with parts by default. Small details and natural shapes usually look better as meshes, so agents use them if you ask and offer them otherwise. They are made as EditableMeshes in Studio and uploaded through AssetService, only after you say yes. Nothing extra to install.
-
-Already have Blender 4.1 or newer? Put the full path to its executable in `~/.gizmo/blender-path` (or set `GIZMO_BLENDER`) and the `gizmo-build` skill can model harder shapes with it. Those scripts run on your PC with your permissions, so only set this up for agents you'd trust with a terminal.
+Gizmo builds with parts by default. Small details and natural shapes usually look better as meshes, so agents ask which you want before a scene build. They are made as EditableMeshes in Studio and uploaded through AssetService, only after you say yes. Nothing extra to install.
 
 ## How it's laid out
 
