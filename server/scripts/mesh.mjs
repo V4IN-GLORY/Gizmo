@@ -11,6 +11,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
 const MAX_TRIANGLES = 20_000; // Roblox's limit for one mesh
+const MAX_SOURCE_CHARS = 150_000; // Studio refuses scripts of 200,000 characters and up
 const here = dirname(fileURLToPath(import.meta.url));
 const stateDir = join(homedir(), ".gizmo");
 const meshDir = join(stateDir, "meshes");
@@ -42,14 +43,14 @@ function model(script) {
 }
 
 // "Prop/Piece" becomes a piece in the model Prop, pivoted at Blender's origin
-function buildLuau(piece, restoring) {
+function buildLuau(piece, restoring, geometry) {
 	const [prop, part = "Mesh"] = piece.name.split("/");
 	const name = JSON.stringify(piece.name);
 	return `local A=game:GetService("AssetService") local S=game:GetService("ServerStorage") local U=Enum.ContentSourceType.Uri
 local r=S:FindFirstChild("GizmoMeshes") if not r then r=Instance.new("Folder") r.Name="GizmoMeshes" r.Parent=S end
 local o=r:FindFirstChild(${JSON.stringify(prop)}) if not o then o=Instance.new("Model") o.Name=${JSON.stringify(prop)} o.WorldPivot=CFrame.identity o.Parent=r end
 local old=o:FindFirstChild(${JSON.stringify(part)}) if ${restoring} and old and old.MeshContent.SourceType==U then return "already uploaded" end
-local v,n,f,g={${piece.vertices}},{${piece.normals}},{${piece.faces}},{${piece.faceNormals}}
+local v,n,f,g=${geometry}
 local m=A:CreateEditableMesh() local a,b={},{}
 for i=1,#v,3 do table.insert(a,m:AddVertex(Vector3.new(v[i],v[i+1],v[i+2]))) end
 for i=1,#n,3 do table.insert(b,m:AddNormal(Vector3.new(n[i],n[i+1],n[i+2]))) end
@@ -81,6 +82,19 @@ while (!(await execute({ luau: "return 1" })).text.includes('"ok":true')) {
 	if (Date.now() > deadline) fail("no Studio connected to Gizmo; the meshes are saved, run --restore once it is");
 	await new Promise((done) => setTimeout(done, 500));
 }
+// sends geometry too long for one script ahead of the build, in parts
+async function sendGeometry(piece) {
+	const lists = [piece.vertices, piece.normals, piece.faces, piece.faceNormals];
+	const inline = lists.map((list) => `{${list}}`).join(",");
+	if (inline.length < MAX_SOURCE_CHARS) return inline;
+	await execute({ luau: "gizmo.state.mesh={{},{},{},{}}" });
+	for (const [index, list] of lists.entries()) {
+		for (let start = 0; start < list.length; start += 15_000) {
+			await execute({ luau: `local t=gizmo.state.mesh[${index + 1}] for _,x in {${list.slice(start, start + 15_000)}} do table.insert(t,x) end` });
+		}
+	}
+	return "table.unpack(gizmo.state.mesh)";
+}
 let failed = false;
 for (const piece of files.flatMap((file) => JSON.parse(readFileSync(file, "utf8")))) {
 	const triangles = piece.faces.length / 3;
@@ -89,7 +103,7 @@ for (const piece of files.flatMap((file) => JSON.parse(readFileSync(file, "utf8"
 		failed = true;
 		continue;
 	}
-	const { ok: sent, text } = await execute({ luau: buildLuau(piece, first === "--restore") });
+	const { ok: sent, text } = await execute({ luau: buildLuau(piece, first === "--restore", await sendGeometry(piece)) });
 	const ok = sent && text.includes('"ok":true');
 	failed ||= !ok;
 	console.log(ok ? `${piece.name}: ${triangles} triangles, ${/"value":"([^"]*)"/.exec(text)?.[1]}` : `${piece.name} FAILED: ${text.slice(0, 600)}`);
