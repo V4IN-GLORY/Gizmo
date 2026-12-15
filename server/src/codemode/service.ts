@@ -18,6 +18,11 @@ const ONE_OFF_CODE_RULE =
 	"REQUIRED for one-off Luau (builds, checks, anything not saved as a Script): no type annotations, comments or indentation, short local names, inline values used once. " +
 	"Project style rules cover only Scripts saved in the place. To fix a long `luau` you already sent, pass `edits` instead of resending it.\n\n";
 
+const BUILD_DETAIL_RULE =
+	"When building: follow what the user specified, then default to more detail. Big structures suit parts. The small things in a scene and natural or flowing shapes are what usually look bad, " +
+	"so give those real outlines and smooth surfaces, never stacked primitives or stepped edges. Use one part where one would do, and leave no gaps at joints. " +
+	"Use meshes for them only if the user asks or already has a mesh setup; otherwise offer once (EditableMesh uploaded through AssetService), and use parts unless they say yes. Never install mesh tools.\n\n";
+
 const HYBRID_DIRECT_TOOLS = new Set(["run_luau", "query", "playtest"]);
 
 interface CollectedImage {
@@ -129,6 +134,7 @@ export function codeModeService(inner: ToolService, options: CodeModeOptions = {
 					? "Code Mode (use for multi-step workflows, loops, or Edit+playtest+cleanup chaining in ONE call): run async JS/TS in a QuickJS sandbox with `gizmo.*` bindings and `return` only the final result. Put Luau in `luau` (string or {name:src}), not in JS strings.\n\n"
 					: "Run async JS/TS in a QuickJS sandbox with `gizmo.*` bindings. Chain setup, `playtest({action:'run'})`, verification, and cleanup in ONE call; `return` only the final result. Put Luau in `luau` (string or {name:src}), not in JS strings.\n\n") +
 				ONE_OFF_CODE_RULE +
+				BUILD_DETAIL_RULE +
 				dts,
 			inputSchema: {
 				type: "object",
