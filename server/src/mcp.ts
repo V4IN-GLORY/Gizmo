@@ -262,7 +262,7 @@ export function localService(registry: SessionRegistry): ToolService {
 }
 
 const CODE_MODE_INSTRUCTIONS =
-	"Gizmo Code Mode: chain multi-step workflows (setup, `gizmo.playtest({action:'run', players?, server?, client?, logs?})`, checks, `try/finally` cleanup) in ONE `execute` call; return only the final answer. " +
+	"Gizmo Code Mode: fold pre-checks, setup, `gizmo.playtest({action:'run', players?, server?, client?, logs?})` (auto-stops cleanly; no `status` call), verification, and `try/finally` cleanup into ONE `execute` call; return only the final answer. " +
 	"In `run_luau`, prefer `gizmo.Find`, `gizmo.Rows`, `gizmo.Count`, `gizmo.Grep` and return plain tables.";
 
 const HYBRID_MODE_INSTRUCTIONS =
