@@ -111,7 +111,7 @@ Code Mode's biggest edge shows up on multi-phase jobs where normal tool-calling 
 Across both long workflows, Code Mode cuts input tokens by **-81.0%**, drops total tool calls from **14 → 2**, and cuts combined cost by **-23.2%** (up to **-46.6%** on `L02`).
 
 ### Core 10-task suite (`t01`–`t10`, 3 trials × 10 tasks = 30 runs)
-
+(remind me to replace the cyberpunk stuff no idea how neon found an old ui benchmark i had going on)
 Covers 10 everyday inspection, editing, debugging, and runtime tasks run 3 times each on Sonnet 5.5:
 
 - `t01-tree` — list direct children of `ReplicatedStorage` (`{name, class}`) and count `StyleRule` children under `CyberpunkHUDRules`.
