@@ -144,7 +144,7 @@ export function codeModeService(inner: ToolService, options: CodeModeOptions = {
 			description:
 				(hybrid
 					? "Code Mode (multi-step workflows, loops, playtest+cleanup in ONE call): async JS/TS in QuickJS with `gizmo.*`; `return` only the final answer. Put Luau in `luau` (string or {name:src}), not JS strings.\n\n"
-					: "Async JS/TS in QuickJS with `gizmo.*`; `return` only the final answer. Put Luau in `luau` (string or {name:src}), not JS strings.\n\n") +
+					: "Async JS/TS in QuickJS with `gizmo.*`. Chain setup, `playtest({action:'run'})`, checks, and `try/finally` cleanup in ONE call; `return` only the final answer. Put Luau in `luau` (string or {name:src}), not JS strings.\n\n") +
 				ONE_OFF_CODE_RULE +
 				BUILD_DETAIL_RULE +
 				dts,
