@@ -15,13 +15,11 @@ import {
 
 const REVISION_NOTICE_RE = /^\[the place changed — now at revision \d+; earlier reads may be stale\]$/;
 const ONE_OFF_CODE_RULE =
-	"REQUIRED for one-off Luau (builds, checks, anything not saved as a Script): no type annotations, comments or indentation, short local names, inline values used once. " +
-	"Project style rules cover only Scripts saved in the place. To fix a long `luau` you already sent, pass `edits` instead of resending it.\n\n";
+	"One-off Luau (non-Script): no types, comments, or indentation; short locals; inline single-use values. Patch an earlier `luau` with `edits` instead of resending.\n\n";
 
 const BUILD_DETAIL_RULE =
-	"When building: follow what the user specified, then default to more detail. Big structures suit parts. The small things in a scene and natural or flowing shapes are what usually look bad, " +
-	"so give those real outlines and smooth surfaces, never stacked primitives or stepped edges. Use one part where one would do, and leave no gaps at joints. " +
-	"Before building a scene, split everything in it into two short lists and show the user: parts (structure) and meshes (the small and natural things, ideally all of them). If they haven't said, ask once in the same message if meshes are fine (EditableMesh, uploaded to their account through AssetService); use parts if they say no or can't answer. Never install mesh tools.\n\n";
+	"Building: match user spec, then add detail. Parts for big structure; smooth meshes (real outlines, never stacked/stepped primitives) for small or natural shapes; one part where one works, no joint gaps. " +
+	"Before a scene build, list parts vs meshes and ask once if EditableMesh (uploaded via AssetService) is ok; use parts if no/unanswered. Never install mesh tools.\n\n";
 
 const HYBRID_DIRECT_TOOLS = new Set(["run_luau", "query", "playtest"]);
 
@@ -99,6 +97,8 @@ export function codeModeService(inner: ToolService, options: CodeModeOptions = {
 
 	let cachedVisibleTools: Tool[] | undefined;
 	let cachedMetaTools: Tool[] | undefined;
+	let lastEmittedJson: string | undefined;
+	let changeEpoch = 0;
 
 	const invalidate = () => {
 		cachedVisibleTools = undefined;
@@ -107,8 +107,20 @@ export function codeModeService(inner: ToolService, options: CodeModeOptions = {
 
 	const listeners = new Set<() => void>();
 	const onInnerChanged = () => {
+		const epoch = ++changeEpoch;
 		invalidate();
-		for (const listener of listeners) listener();
+		if (lastEmittedJson === undefined || listeners.size === 0) return;
+		// Only emit tools/list_changed if the rendered meta-tool bytes actually shifted.
+		void buildMetaTools().then(
+			(next) => {
+				if (epoch !== changeEpoch) return;
+				const nextJson = JSON.stringify(next);
+				if (nextJson === lastEmittedJson) return;
+				lastEmittedJson = nextJson;
+				for (const listener of listeners) listener();
+			},
+			() => {},
+		);
 	};
 	inner.onChanged(onInnerChanged);
 
@@ -131,17 +143,17 @@ export function codeModeService(inner: ToolService, options: CodeModeOptions = {
 			name: "execute",
 			description:
 				(hybrid
-					? "Code Mode (use for multi-step workflows, loops, or Edit+playtest+cleanup chaining in ONE call): run async JS/TS in a QuickJS sandbox with `gizmo.*` bindings and `return` only the final result. Put Luau in `luau` (string or {name:src}), not in JS strings.\n\n"
-					: "Run async JS/TS in a QuickJS sandbox with `gizmo.*` bindings. Chain setup, `playtest({action:'run'})`, verification, and cleanup in ONE call; `return` only the final result. Put Luau in `luau` (string or {name:src}), not in JS strings.\n\n") +
+					? "Code Mode (multi-step workflows, loops, playtest+cleanup in ONE call): async JS/TS in QuickJS with `gizmo.*`; `return` only the final answer. Put Luau in `luau` (string or {name:src}), not JS strings.\n\n"
+					: "Async JS/TS in QuickJS with `gizmo.*`; `return` only the final answer. Put Luau in `luau` (string or {name:src}), not JS strings.\n\n") +
 				ONE_OFF_CODE_RULE +
 				BUILD_DETAIL_RULE +
 				dts,
 			inputSchema: {
 				type: "object",
 				properties: {
-					code: { type: "string", description: "Async JS/TS body using `await gizmo.<tool>(args)` and `return`. Optional when `luau` is a string." },
+					code: { type: "string", description: "Async JS/TS body calling `await gizmo.<tool>(args)` and `return`. Omit when `luau` is a string." },
 					luau: {
-						description: "Raw Luau source (string, or {name:src} map) exposed as frozen `luau` inside `code`. If `code` is omitted and `luau` is a string, runs `gizmo.run_luau({code:luau})` directly.",
+						description: "Raw Luau (string or {name:src}), exposed as frozen `luau`. Alone (no `code`), runs `gizmo.run_luau`.",
 						oneOf: [
 							{ type: "string" },
 							{ type: "object", additionalProperties: { type: "string" } },
@@ -149,7 +161,7 @@ export function codeModeService(inner: ToolService, options: CodeModeOptions = {
 					},
 					edits: {
 						type: "array",
-						description: "Fixes a `luau` sent earlier in this session: exact replacements, each `old` matching once. Runs the patched source with that call's `code` unless you pass a new `code`. Use instead of `luau`.",
+						description: "Exact `{old,new}` patches on an earlier `luau` (each `old` unique); reruns with its `code` unless overridden.",
 						items: {
 							type: "object",
 							properties: { old: { type: "string" }, new: { type: "string" } },
@@ -158,7 +170,7 @@ export function codeModeService(inner: ToolService, options: CodeModeOptions = {
 					},
 					maxReturnChars: {
 						type: "integer",
-						description: `Optional return text cap (default ${DEFAULT_MAX_RETURN_CHARS}, max ${MAX_ALLOWED_RETURN_CHARS}). Overflow spills to gizmo.out(id).`,
+						description: `Return char cap (default ${DEFAULT_MAX_RETURN_CHARS}, max ${MAX_ALLOWED_RETURN_CHARS}); overflow spills to gizmo.out(id).`,
 						minimum: 256,
 						maximum: MAX_ALLOWED_RETURN_CHARS,
 					},
@@ -332,7 +344,11 @@ export function codeModeService(inner: ToolService, options: CodeModeOptions = {
 	};
 
 	return {
-		list: () => buildMetaTools(),
+		list: async () => {
+			const tools = await buildMetaTools();
+			lastEmittedJson = JSON.stringify(tools);
+			return tools;
+		},
 		call: async (name, args, onProgress): Promise<CallToolResult> => {
 			if (name === "execute") {
 				const rawLuau = args.luau;

@@ -202,9 +202,19 @@ async function main(): Promise<void> {
 	// the WebSocket port so Studio never disconnects when a client/harness restarts.
 	let backend: ToolService = local;
 	const listeners = new Set<() => void>();
+	let settledOnce = false;
+	const notifyListeners = () => {
+		if (!settledOnce) return;
+		for (const listener of listeners) listener();
+	};
+
 	const facade: ToolService = {
-		list: () => backend.list(),
+		list: async () => {
+			await initialSettle;
+			return backend.list();
+		},
 		call: async (name, args, onProgress) => {
+			await initialSettle;
 			const result = await backend.call(name, args, onProgress);
 			if (name === "gizmo_status" && backend !== local) {
 				result.content.push({
@@ -218,13 +228,13 @@ async function main(): Promise<void> {
 		offChanged: (listener) => void listeners.delete(listener),
 	};
 	local.onChanged(() => {
-		if (backend === local) for (const listener of listeners) listener();
+		if (backend === local) notifyListeners();
 	});
 
 	const attachProxy = (proxy: ToolService) => {
 		backend = proxy;
 		backend.onChanged(() => {
-			for (const listener of listeners) listener();
+			notifyListeners();
 		});
 	};
 
@@ -244,7 +254,7 @@ async function main(): Promise<void> {
 			// Fast path: attach to an existing bridge daemon if one is already listening.
 			try {
 				attachProxy(await connectProxy(onProxyClose));
-				for (const listener of listeners) listener();
+				notifyListeners();
 				return;
 			} catch {
 				// Nothing listening yet — spawn a detached bridge daemon so Studio survives client restarts.
@@ -252,7 +262,7 @@ async function main(): Promise<void> {
 			try {
 				await spawnBridgeDaemon();
 				attachProxy(await waitForProxy(onProxyClose));
-				for (const listener of listeners) listener();
+				notifyListeners();
 				return;
 			} catch (daemonErr) {
 				log("couldn't reach detached bridge daemon, falling back to in-process bridge:", (daemonErr as Error).message);
@@ -272,11 +282,16 @@ async function main(): Promise<void> {
 				return;
 			}
 		}
-		for (const listener of listeners) listener();
+		notifyListeners();
 	};
 
+	// Start settling before opening stdio so the first tools/list returns the real connected
+	// toolset instead of a stub followed by a cache-busting tools/list_changed notification.
+	const initialSettle = settle().finally(() => {
+		settledOnce = true;
+	});
 	await startMcp(facade);
-	await settle();
+	await initialSettle;
 	log(`token at ${config.tokenPath}, cached tools at ${config.manifestPath}`);
 
 	const shutdown = () => process.exit(0);

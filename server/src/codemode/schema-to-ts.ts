@@ -149,15 +149,13 @@ export function buildCompactDeclaration(tools: Tool[]): string {
 	}
 
 	const lines: string[] = [];
-	lines.push('type Ctx="plugin"|"server"|"client"; type Res={text?:string;data?:any;images?:{index:number;mimeType:string;bytes:number}[]};');
-	lines.push("// run_luau -> {data:{ok,value,logs,truncated?}}; value is JSON, filter in JS & return only the answer");
-	lines.push("// gizmo.lib.<Name> & gizmo.state persist per place/DataModel; define({name,source}) once, never resend helpers");
-	lines.push("// final return capped at 8k chars; overflow spills to out(id,{offset?,limit?,grep?})");
-	lines.push("// Pass {luau} alone for pure Luau (no JS wrapper); after building, return gizmo.Scene.Lint(root): z-fighting, floating, unanchored, buried parts; skipped = not checked");
-	lines.push("// Core gizmo.* (all async -> Promise<Res>):");
-	lines.push("status() // server port, connected places, token");
-	lines.push("help(toolOrQuery?:string,opts?:{full?:boolean}) // concise docs (full:true for complete text)");
-	lines.push("out(id:string,opts?:{offset?:number;limit?:number;grep?:string}) // read spilled output");
+	lines.push('type Ctx="plugin"|"server"|"client";type Res={text?:string;data?:any;images?:{index:number;mimeType:string;bytes:number}[]};');
+	lines.push("// run_luau->{data:{ok,value,logs,truncated?}}; gizmo.lib.<Name> & gizmo.state persist per place (define once)");
+	lines.push("// Return capped at 8k->out(id,{offset?,limit?,grep?}); after building, return gizmo.Scene.Lint(root) (skipped=unchecked)");
+	lines.push("// gizmo.* (async->Promise<Res>):");
+	lines.push("status() // port, places, token");
+	lines.push("help(toolOrQuery?:string,opts?:{full?:boolean}) // docs");
+	lines.push("out(id:string,opts?:{offset?:number;limit?:number;grep?:string}) // read spill");
 	if (places.length > 1) {
 		lines.push(`places():string[] // ${places.join(", ")}`);
 		lines.push("place(name:string) // target a place");

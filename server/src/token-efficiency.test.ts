@@ -213,4 +213,63 @@ describe("codeModeService token efficiency", () => {
 		assert.ok(dts.includes("gizmo.lib.<Name>"));
 		assert.ok(dts.includes("out(id"));
 	});
+
+	it("suppresses tools/list_changed when execute bytes are unchanged and emits when they shift", async () => {
+		const listeners = new Set<() => void>();
+		let tools: Tool[] = [
+			{
+				name: "run_luau",
+				description: "Runs Luau in Studio.",
+				inputSchema: { type: "object", properties: { code: { type: "string" } }, required: ["code"] },
+			},
+			{ name: "query", description: "Query Studio.", inputSchema: { type: "object", properties: {} } },
+			{ name: "playtest", description: "Run playtest.", inputSchema: { type: "object", properties: {} } },
+			{ name: "define", description: "Define lib.", inputSchema: { type: "object", properties: {} } },
+			{ name: "libs", description: "List libs.", inputSchema: { type: "object", properties: {} } },
+			{
+				name: "get_tree",
+				description: "First version of specialized tool docs.",
+				inputSchema: { type: "object", properties: {} },
+			},
+		];
+		const inner: ToolService = {
+			list: () => tools,
+			call: async () => ({ content: [{ type: "text", text: "ok" }] }),
+			onChanged: (fn) => void listeners.add(fn),
+			offChanged: (fn) => void listeners.delete(fn),
+		};
+		const emitInnerChanged = () => {
+			for (const fn of listeners) fn();
+		};
+
+		const svc = codeModeService(inner);
+		let emitted = 0;
+		svc.onChanged(() => {
+			emitted += 1;
+		});
+
+		// Before the first list(), inner changes should not emit premature notifications.
+		emitInnerChanged();
+		await new Promise((r) => setTimeout(r, 10));
+		assert.equal(emitted, 0);
+
+		await svc.list();
+
+		// Changing an inner specialized tool's description does not alter execute's compact bytes.
+		tools = tools.map((t) =>
+			t.name === "get_tree" ? { ...t, description: "Updated specialized tool docs that stay behind gizmo.help." } : t,
+		);
+		emitInnerChanged();
+		await new Promise((r) => setTimeout(r, 10));
+		assert.equal(emitted, 0);
+
+		// Adding a new specialized tool shifts execute's name index, so list_changed MUST fire.
+		tools = [
+			...tools,
+			{ name: "audit_ui", description: "Audits UI.", inputSchema: { type: "object", properties: {} } },
+		];
+		emitInnerChanged();
+		await new Promise((r) => setTimeout(r, 10));
+		assert.equal(emitted, 1);
+	});
 });
