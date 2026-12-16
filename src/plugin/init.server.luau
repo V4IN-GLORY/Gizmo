@@ -50,8 +50,16 @@ end
 
 local Panel = require(script.Panel)
 
+local PLUGIN_ICON = "rbxassetid://83198744986041"
+
 local toolbar = plugin:CreateToolbar("Gizmo")
-local button = toolbar:CreateButton("Panel", "Open the Gizmo bridge panel", "rbxassetid://5325741572")
+local button = toolbar:CreateButton(
+	"GizmoBridge",
+	"Toggle the Gizmo MCP bridge panel to connect AI coding agents to Roblox Studio.",
+	PLUGIN_ICON,
+	"Gizmo"
+)
+button.ClickableWhenViewportHidden = true
 
 local widget = plugin:CreateDockWidgetPluginGuiAsync(
 	"Gizmo_Panel",
