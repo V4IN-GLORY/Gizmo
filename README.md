@@ -68,29 +68,29 @@ These 10 tasks cover real end-to-end Studio workflows across three categories:
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Roblox Studio MCP | 10/10 | 1,752,035 | 18,576 | $0.7482 | $1.5681 | 168.8s | 71 | 61 | 0 |
 | Chrrxs MCP 3.7.0 | 10/10 | 979,235 | 13,005 | $0.5118 | $1.0388 | 129.1s | 50 | 40 | 1 |
-| Gizmo Classic (`6eca352`) | 10/10 | 225,286 | 9,358 | **$0.2742** | $0.4495 | **84.3s** | 29 | 19 | 0 |
-| **Gizmo Code Mode** | **10/10** | **180,088** | **8,681** | $0.3012 | **$0.4076** | 96.1s | **25** | **15** | **0** |
+| Gizmo Classic (`6eca352`) | 10/10 | 225,286 | 9,358 | **$0.2742** | $0.4495 | 84.3s | 29 | 19 | 0 |
+| **Gizmo Code Mode** | **10/10** | **143,988** | **8,328** | $0.3071 | **$0.3998** | **81.3s** | **20** | **10** | **0** |
 
-- **Gizmo Code Mode vs Roblox Studio MCP:** **-89.7% input tokens (9.7× fewer)**, -53.3% output, -59.7% raw cost (2.5× lower) / **-74.0% cold-start cost (3.8× lower)**, -43.1% time (1.8× faster), **-75.4% calls** (15 vs 61).
-- **Gizmo Code Mode vs Chrrxs MCP 3.7.0:** **-81.6% input tokens (5.4× fewer)**, -33.2% output, -41.1% raw cost (1.7× lower) / **-60.8% cold-start cost (2.5× lower)**, -25.6% time (1.3× faster), **-62.5% calls** (15 vs 40).
-- **Gizmo Code Mode vs Gizmo Classic (`6eca352`):** **-20.1% input tokens**, -7.2% output, **-9.3% cold-start cost**, **-21.1% calls** (15 vs 19).
-- **\*Why raw cost favors Classic ($0.2742) over Code Mode ($0.3012) while cold-start cost favors Code Mode ($0.4076 vs $0.4495):** in sequential runs, Turn 1 inherits cross-run `cache_read_input_tokens` (`$0.10/M`) instead of paying cold 1h `cache_creation_input_tokens` (`$4.00/M`). Across the 10 tasks, Roblox received `210,228` warm Turn-1 tokens (`$0.8199` discount), Chrrxs received `135,135` (`$0.5270`), Classic received `44,959` (`$0.1753`, including full tool-schema hits on `h07`–`h09`), and Code Mode received `27,279` (`$0.1064`). Normalizing Turn 1 to cold cache (`+$3.90/M` on Turn 1 `cache_read`) puts **Gizmo Code Mode** lowest on every single task (`h01`–`h10`).
+- **Gizmo Code Mode vs Roblox Studio MCP:** **-91.8% input tokens (12.2× fewer)**, -55.2% output, -59.0% raw cost (2.4× lower) / **-74.5% cold-start cost (3.9× lower)**, -51.8% time (2.1× faster), **-83.6% calls** (10 vs 61).
+- **Gizmo Code Mode vs Chrrxs MCP 3.7.0:** **-85.3% input tokens (6.8× fewer)**, -36.0% output, -40.0% raw cost (1.7× lower) / **-61.5% cold-start cost (2.6× lower)**, -37.0% time (1.6× faster), **-75.0% calls** (10 vs 40).
+- **Gizmo Code Mode vs Gizmo Classic (`6eca352`):** **-36.1% input tokens**, -11.0% output, **-11.1% cold-start cost**, -3.6% time, **-47.4% calls** (10 vs 19).
+- **\*Why raw cost favors Classic ($0.2742) over Code Mode ($0.3071) while cold-start cost favors Code Mode ($0.3998 vs $0.4495):** in sequential runs, Turn 1 inherits cross-run `cache_read_input_tokens` (`$0.10/M`) instead of paying cold 1h `cache_creation_input_tokens` (`$4.00/M`). Across the 10 tasks, Roblox received `210,228` warm Turn-1 tokens (`$0.8199` discount), Chrrxs received `135,135` (`$0.5270`), Classic received `44,959` (`$0.1753`, including full tool-schema hits on `h07`–`h09`), and Code Mode received `23,751` (`$0.0926`). Normalizing Turn 1 to cold cache (`+$3.90/M` on Turn 1 `cache_read`) puts **Gizmo Code Mode** lowest overall (`$0.3998` vs `$0.4495` Classic).
 
 <details>
 <summary>Per-task breakdown (Input · Raw / Cold Cost* · Output · Dur · Calls)</summary>
 
 | Task | Roblox Studio MCP | Chrrxs MCP 3.7.0 | Gizmo Classic (`6eca352`) | Gizmo Code Mode |
 |---|---|---|---|---|
-| `h01-deep-audit` | `80,896i · $0.126 ($0.126*) · 1,039o · 8.1s · 2c` | `39,048i · $0.093 ($0.093*) · 1,027o · 6.9s · 1c` | `15,308i · $0.027 ($0.040*) · 729o · 5.6s · 1c` | **`13,017i · $0.036 ($0.036*) · 739o · 5.7s · 1c`** |
-| `h02-style-xref` | `80,529i · $0.034 ($0.123*) · 791o · 6.3s · 2c` | `79,300i · $0.045 ($0.104*) · 1,495o · 11.1s · 3c` | `15,042i · $0.024 ($0.037*) · 515o · 4.4s · 1c` | **`13,569i · $0.024 ($0.034*) · 522o · 4.0s · 1c`** |
-| `h03-gate-pivot` | `151,271i · $0.077 ($0.167*) · 2,161o · 15.8s · 7c` | `79,931i · $0.043 ($0.102*) · 1,267o · 9.6s · 3c` | `16,010i · $0.031 ($0.044*) · 932o · 6.5s · 1c` | **`14,456i · $0.030 ($0.040*) · 826o · 5.4s · 1c`** |
-| `h04-module-spec` | `164,497i · $0.053 ($0.143*) · 1,558o · 12.9s · 5c` | `38,680i · $0.028 ($0.087*) · 617o · 4.7s · 1c` | `15,276i · $0.026 ($0.039*) · 589o · 4.4s · 1c` | **`13,817i · $0.025 ($0.035*) · 558o · 3.9s · 1c`** |
-| `h05-refactor-audit` | `218,742i · $0.096 ($0.186*) · 3,042o · 24.0s · 8c` | `102,751i · $0.056 ($0.115*) · 1,858o · 14.7s · 5c` | `25,141i · $0.038 ($0.051*) · 1,280o · 9.2s · 2c` | **`21,852i · $0.038 ($0.048*) · 1,343o · 9.6s · 2c`** |
-| `h06-ui-stylelink` | `188,292i · $0.085 ($0.174*) · 2,004o · 14.8s · 7c` | `161,384i · $0.063 ($0.122*) · 2,060o · 17.2s · 7c` | `32,037i · $0.035 ($0.048*) · 1,045o · 8.2s · 3c` | **`21,616i · $0.035 ($0.045*) · 1,124o · 7.2s · 2c`** |
-| `h07-runtime-replication` | `191,035i · $0.052 ($0.141*) · 1,234o · 17.8s · 6c` | `158,286i · $0.048 ($0.107*) · 1,080o · 18.3s · 7c` | `15,356i · $0.014 ($0.042*) · 848o · 10.2s · 1c` | **`21,047i · $0.027 ($0.037*) · 648o · 14.8s · 2c`** |
-| `h08-runtime-remote` | `279,154i · $0.091 ($0.180*) · 2,326o · 26.5s · 10c` | `140,449i · $0.049 ($0.108*) · 1,190o · 19.5s · 6c` | `43,282i · $0.030 ($0.059*) · 1,543o · 16.4s · 5c` | **`24,488i · $0.038 ($0.048*) · 1,000o · 23.6s · 2c`** |
-| `h09-runtime-physics` | `316,266i · $0.107 ($0.196*) · 3,013o · 32.0s · 12c` | `140,210i · $0.050 ($0.108*) · 1,264o · 19.0s · 6c` | `32,184i · $0.017 ($0.046*) · 857o · 11.9s · 3c` | **`22,131i · $0.033 ($0.043*) · 1,013o · 16.0s · 2c`** |
-| `h10-full-forensic` | `81,353i · $0.028 ($0.132*) · 1,408o · 10.4s · 2c` | `39,196i · $0.036 ($0.094*) · 1,147o · 8.0s · 1c` | `15,650i · $0.032 ($0.044*) · 1,020o · 7.5s · 1c` | **`14,095i · $0.014 ($0.040*) · 908o · 5.8s · 1c`** |
+| `h01-deep-audit` | `80,896i · $0.126 ($0.126*) · 1,039o · 8.1s · 2c` | `39,048i · $0.093 ($0.093*) · 1,027o · 6.9s · 1c` | `15,308i · $0.027 ($0.040*) · 729o · 5.6s · 1c` | **`14,221i · $0.040 ($0.040*) · 903o · 5.7s · 1c`** |
+| `h02-style-xref` | `80,529i · $0.034 ($0.123*) · 791o · 6.3s · 2c` | `79,300i · $0.045 ($0.104*) · 1,495o · 11.1s · 3c` | `15,042i · $0.024 ($0.037*) · 515o · 4.4s · 1c` | **`13,778i · $0.024 ($0.035*) · 512o · 4.2s · 1c`** |
+| `h03-gate-pivot` | `151,271i · $0.077 ($0.167*) · 2,161o · 15.8s · 7c` | `79,931i · $0.043 ($0.102*) · 1,267o · 9.6s · 3c` | `16,010i · $0.031 ($0.044*) · 932o · 6.5s · 1c` | **`14,609i · $0.030 ($0.040*) · 871o · 5.9s · 1c`** |
+| `h04-module-spec` | `164,497i · $0.053 ($0.143*) · 1,558o · 12.9s · 5c` | `38,680i · $0.028 ($0.087*) · 617o · 4.7s · 1c` | `15,276i · $0.026 ($0.039*) · 589o · 4.4s · 1c` | **`13,936i · $0.025 ($0.035*) · 531o · 3.8s · 1c`** |
+| `h05-refactor-audit` | `218,742i · $0.096 ($0.186*) · 3,042o · 24.0s · 8c` | `102,751i · $0.056 ($0.115*) · 1,858o · 14.7s · 5c` | `25,141i · $0.038 ($0.051*) · 1,280o · 9.2s · 2c` | **`14,647i · $0.032 ($0.042*) · 979o · 6.6s · 1c`** |
+| `h06-ui-stylelink` | `188,292i · $0.085 ($0.174*) · 2,004o · 14.8s · 7c` | `161,384i · $0.063 ($0.122*) · 2,060o · 17.2s · 7c` | `32,037i · $0.035 ($0.048*) · 1,045o · 8.2s · 3c` | **`14,654i · $0.032 ($0.042*) · 945o · 5.8s · 1c`** |
+| `h07-runtime-replication` | `191,035i · $0.052 ($0.141*) · 1,234o · 17.8s · 6c` | `158,286i · $0.048 ($0.107*) · 1,080o · 18.3s · 7c` | `15,356i · $0.014 ($0.042*) · 848o · 10.2s · 1c` | **`13,884i · $0.026 ($0.036*) · 584o · 12.9s · 1c`** |
+| `h08-runtime-remote` | `279,154i · $0.091 ($0.180*) · 2,326o · 26.5s · 10c` | `140,449i · $0.049 ($0.108*) · 1,190o · 19.5s · 6c` | `43,282i · $0.030 ($0.059*) · 1,543o · 16.4s · 5c` | **`15,532i · $0.039 ($0.049*) · 1,321o · 16.5s · 1c`** |
+| `h09-runtime-physics` | `316,266i · $0.107 ($0.196*) · 3,013o · 32.0s · 12c` | `140,210i · $0.050 ($0.108*) · 1,264o · 19.0s · 6c` | `32,184i · $0.017 ($0.046*) · 857o · 11.9s · 3c` | **`14,442i · $0.029 ($0.040*) · 786o · 14.0s · 1c`** |
+| `h10-full-forensic` | `81,353i · $0.028 ($0.132*) · 1,408o · 10.4s · 2c` | `39,196i · $0.036 ($0.094*) · 1,147o · 8.0s · 1c` | `15,650i · $0.032 ($0.044*) · 1,020o · 7.5s · 1c` | **`14,285i · $0.030 ($0.040*) · 896o · 5.9s · 1c`** |
 
 </details>
 
