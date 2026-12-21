@@ -311,7 +311,7 @@ local function httpRequest(method: string, path: string, body: string?): (boolea
 		headers["Content-Type"] = "application/json"
 	end
 	local ok, response = pcall(HttpService.RequestAsync, HttpService, {
-		Url = `http://127.0.0.1:{port}{path}`,
+		Url = `http://localhost:{port}{path}`,
 		Method = method,
 		Headers = headers,
 		Body = body,
@@ -409,7 +409,7 @@ local function closeSocket()
 		if port and token then
 			task.spawn(function()
 				pcall(HttpService.RequestAsync, HttpService, {
-					Url = `http://127.0.0.1:{port}/peer/close?session={sessionId}`,
+					Url = `http://localhost:{port}/peer/close?session={sessionId}`,
 					Method = "POST",
 					Headers = { ["X-GIZMO-Token"] = token, ["X-GIZMO-Session"] = sessionId },
 					Body = "",
