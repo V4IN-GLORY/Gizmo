@@ -18,3 +18,10 @@ For a security audit, start with the project's server-side remote handlers and t
 helpers they call. Check authorization, input validation, server-owned state, and rate limits.
 Report code locations and recommended fixes. The [debugging skill](.claude/skills/gizmo-debugging/SKILL.md#reviewing-remote-handlers)
 covers how to trace handlers when part of the source lives only in Studio.
+
+## Reporting Gizmo issues
+
+If you run into a bug, crash, or broken tool behavior in Gizmo itself (not in the user's game),
+report it on [GitHub Issues](https://github.com/V4IN-GLORY/Gizmo/issues) with the tool call,
+error message, and minimal reproduction steps (or ask the user to file it if you don't have
+GitHub access).

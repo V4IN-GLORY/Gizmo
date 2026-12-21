@@ -3,7 +3,7 @@ import { config } from "../config.js";
 import type { ToolService } from "../mcp.js";
 import type { ProgressUpdate } from "../bridge/session.js";
 import { QuickJsExecutor, preloadQuickJs, type CodeExecutor } from "./executor.js";
-import { withErrorHint } from "./error-hints.js";
+import { findClosestToolName, withErrorHint } from "./error-hints.js";
 import { LuauHistory, type LuauEdit, type LuauPayload } from "./luau-history.js";
 import { buildCompactDeclaration, parseCatalog, searchCatalog } from "./schema-to-ts.js";
 import {
@@ -233,7 +233,9 @@ export function codeModeService(inner: ToolService, options: CodeModeOptions = {
 					);
 				}
 				const available = [...validNames].map(baseNameOf).filter((v, i, a) => a.indexOf(v) === i);
-				throw new Error(`Unknown Gizmo tool "${rawName}". Available: ${available.join(", ")}`);
+				const suggestion = findClosestToolName(base, available);
+				const didYouMean = suggestion ? ` Did you mean gizmo.${suggestion}(...)?` : "";
+				throw new Error(`Unknown Gizmo tool "${rawName}".${didYouMean} Available: ${available.join(", ")} (or call gizmo.help()).`);
 			}
 
 			const innerProgress = (update: ProgressUpdate) => {
@@ -277,7 +279,7 @@ export function codeModeService(inner: ToolService, options: CodeModeOptions = {
 
 			const text = textParts.join("\n");
 			if (result.isError) {
-				throw new Error(withErrorHint(text || `${base} failed`));
+				throw new Error(withErrorHint(text || `${base} failed`, { toolName: base }));
 			}
 
 			// Deduplicate payloads: when structured/JSON data is present, omit redundant `text` copy.
@@ -303,7 +305,8 @@ export function codeModeService(inner: ToolService, options: CodeModeOptions = {
 		}
 
 		if (execResult.error) {
-			sections.push(withErrorHint(execResult.error));
+			const availableTools = [...validNames].map(baseNameOf).filter((v, i, a) => a.indexOf(v) === i);
+			sections.push(withErrorHint(execResult.error, { code, tools: availableTools }));
 			if (latestRevisionNotice) sections.push(latestRevisionNotice);
 			// Never attach collected images on error — they waste vision tokens on failed runs.
 			return {
@@ -327,7 +330,7 @@ export function codeModeService(inner: ToolService, options: CodeModeOptions = {
 					: JSON.stringify(execResult.value);
 			sections.push(spill.cap(serialized, maxReturnChars).text);
 		} else if (sections.length === 0 && attachedImages.length === 0) {
-			sections.push("(no return value)");
+			sections.push("(no return value — script finished without `return` or `console.log`. Add `return ...` to see tool results.)");
 		}
 
 		if (latestRevisionNotice) sections.push(latestRevisionNotice);
@@ -385,6 +388,18 @@ export function codeModeService(inner: ToolService, options: CodeModeOptions = {
 				if (code.trim().length === 0) {
 					if (typeof luau === "string" && luau.trim().length > 0) {
 						code = "return await gizmo.run_luau({ code: luau });";
+					} else if (luau && typeof luau === "object") {
+						const keys = Object.keys(luau);
+						const first = keys[0] ?? "script";
+						return {
+							content: [
+								{
+									type: "text",
+									text: `When \`luau\` is an object map (keys: ${keys.join(", ") || "none"}), also pass \`code\` (e.g. \`return await gizmo.run_luau({ code: luau.${first} });\`). Only a plain string \`luau\` runs automatically without \`code\`.`,
+								},
+							],
+							isError: true,
+						};
 					} else {
 						return { content: [{ type: "text", text: "`code` must be a non-empty string (or pass a non-empty string in `luau`)." }], isError: true };
 					}

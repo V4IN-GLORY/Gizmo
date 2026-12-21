@@ -231,10 +231,13 @@ export class QuickJsExecutor implements CodeExecutor {
 				const toolName = vm.getString(nameHandle);
 				const argsJson = vm.getString(argsJsonHandle);
 				let parsedArgs: Record<string, unknown> = {};
+				let badArgsKind: string | undefined;
 				try {
 					const decoded = JSON.parse(argsJson);
 					if (decoded && typeof decoded === "object" && !Array.isArray(decoded)) {
 						parsedArgs = decoded as Record<string, unknown>;
+					} else if (decoded !== null && decoded !== undefined) {
+						badArgsKind = Array.isArray(decoded) ? "an array" : `a ${typeof decoded}`;
 					}
 				} catch {
 					// leave empty
@@ -243,9 +246,15 @@ export class QuickJsExecutor implements CodeExecutor {
 				const deferred = vm.newPromise();
 				pendingDeferred.add(deferred);
 
-				void options
-					.invoke(toolName, parsedArgs)
-					.then(
+				const invocation = badArgsKind
+					? Promise.reject(
+							new Error(
+								`gizmo.${toolName}() takes a single options object, not ${badArgsKind}. Example: await gizmo.run_luau({ code: luau }) — or call await gizmo.help("${toolName}") for its arguments.`,
+							),
+						)
+					: options.invoke(toolName, parsedArgs);
+
+				void invocation.then(
 						(result) => {
 							if (disposed || !pendingDeferred.has(deferred)) return;
 							pendingDeferred.delete(deferred);

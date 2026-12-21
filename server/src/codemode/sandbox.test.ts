@@ -62,6 +62,47 @@ describe("withErrorHint", () => {
 		const result = await run("return workspace.Name;");
 		assert.match(withErrorHint(result.error ?? ""), /^hint: That is Luau/);
 	});
+
+	it("nudges common Code Mode mistakes from real QuickJS errors", async () => {
+		const luauSyntax = "local x = 1\nreturn x";
+		const syntaxRes = await run(luauSyntax);
+		assert.match(withErrorHint(syntaxRes.error ?? "", { code: luauSyntax }), /^hint: That looks like Luau/);
+
+		const unprefixed = await run("return await run_luau({ code: 'return 1' });");
+		assert.match(
+			withErrorHint(unprefixed.error ?? "", { tools: ["run_luau", "query"] }),
+			/^hint: Tools live on `gizmo`: call `await gizmo\.run_luau\(\.\.\.\)`/,
+		);
+
+		const camelUnprefixed = await run("return await runLuau({ code: 'return 1' });");
+		assert.match(
+			withErrorHint(camelUnprefixed.error ?? "", { tools: ["run_luau"] }),
+			/^hint: Tools live on `gizmo`: call `await gizmo\.run_luau\(\.\.\.\)`/,
+		);
+
+		const missingLuau = await run("return await gizmo.run_luau({ code: luau });");
+		assert.match(withErrorHint(missingLuau.error ?? ""), /^hint: `luau` is only defined/);
+
+		const esmCode = "import fs from 'fs';\nreturn 1;";
+		const esmRes = await run(esmCode);
+		assert.match(withErrorHint(esmRes.error ?? "", { code: esmCode }), /^hint: `code` runs inside an async function body/);
+
+		const unawaitedCode = "const res = gizmo.run_luau({ code: 'return 1' }); return res.data.value;";
+		const unawaitedRes = await run(unawaitedCode);
+		assert.match(withErrorHint(unawaitedRes.error ?? "", { code: unawaitedCode }), /^hint: Every `gizmo\.\*` call is async/);
+
+		const jsonParseCode = "const res = await gizmo.run_luau({ code: 'return 1' }); return JSON.parse(res);";
+		const jsonParseRes = await run(jsonParseCode);
+		assert.match(withErrorHint(jsonParseRes.error ?? "", { code: jsonParseCode }), /^hint: Every `gizmo\.\*` call already parses JSON/);
+
+		const nonObjArg = await run("return await gizmo.run_luau('return 1');");
+		assert.match(nonObjArg.error ?? "", /takes a single options object, not a string/);
+
+		assert.match(
+			withErrorHint("missing required field: code", { toolName: "run_luau" }),
+			/^hint: Call `await gizmo\.help\("run_luau"\)`/,
+		);
+	});
 });
 
 describe("playtest run timeout", () => {
