@@ -5,7 +5,7 @@ description: Run a Roblox game without Studio through r-engine. Deterministic pl
 
 # Headless runs (r-engine)
 
-[r-engine](https://github.com/Anime-Vanguards/r-engine) runs Roblox Luau offline: instances, services, a server and real clients with replication between them, on a clock that only moves frame by frame. The same run gives the same output every time. It's a separate, optional install (GPL), so don't copy its code or binary into a project.
+[r-engine](https://github.com/Anime-Vanguards/r-engine) (by the Anime Vanguards team) runs Roblox Luau offline: instances, services, a server and real clients with replication between them, on a clock that only moves frame by frame. The same run gives the same output every time. It's a separate, optional install (GPL-2.0), so don't copy its code or binary into a project.
 
 | Job | r-engine | Studio + Gizmo |
 |---|---|---|

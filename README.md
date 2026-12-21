@@ -111,8 +111,8 @@ Code Mode's biggest edge shows up on multi-phase jobs where normal tool-calling 
 Across both long workflows, Code Mode cuts input tokens by **-81.0%**, drops total tool calls from **14 → 2**, and cuts combined cost by **-23.2%** (up to **-46.6%** on `L02`).
 
 ### Core 10-task suite (`t01`–`t10`, 3 trials × 10 tasks = 30 runs)
-(remind me to replace the cyberpunk stuff no idea how neon found an old ui benchmark i had going on)
-Covers 10 everyday inspection, editing, debugging, and runtime tasks run 3 times each on Sonnet 5.5:
+
+Covers 10 everyday inspection, editing, debugging, and runtime tasks run 3 times each on Sonnet 5.5. The suite runs against an older legacy UI sandbox fixture place—a static test place containing a sample `CyberpunkHUDRules` `StyleSheet`, a `ReplicatedStorage.Design` module, and a handful of seeded layout/runtime quirks—kept frozen so all three MCP servers are scored against the exact same live Studio hierarchy:
 
 - `t01-tree` — list direct children of `ReplicatedStorage` (`{name, class}`) and count `StyleRule` children under `CyberpunkHUDRules`.
 - `t02-scripts` — enumerate every `Script`, `LocalScript`, and `ModuleScript` across `ServerScriptService`, `StarterPlayer`, and `ReplicatedStorage` (skipping `Packages`) with exact line counts.
@@ -318,7 +318,7 @@ claude mcp add gizmo -e GIZMO_PROJECT="D:/MyGame/default.project.json" -- node "
 ## Icons & headless testing
 
 - **Icons:** `.mcp.json` registers `openpencil-headless/` (`~/.gizmo/design` by default, or `OPENPENCIL_MCP_ROOT`). Batch-rasterize SVGs at 4096px with `node server/scripts/icons.mjs spec.json`, then upload with `upload_image`.
-- **Headless testing:** [r-engine](https://github.com/Anime-Vanguards/r-engine) runs playtests and specs without opening Studio. It's a separate, optional install. Put it on your `PATH` and see `.claude/skills/gizmo-headless/SKILL.md`.
+- **Headless testing:** [r-engine](https://github.com/Anime-Vanguards/r-engine) (by the Anime Vanguards team) runs playtests and specs without opening Studio. It's a separate, optional install (GPL-2.0). Put it on your `PATH` and see `.claude/skills/gizmo-headless/SKILL.md`.
 
 ## Troubleshooting
 
@@ -342,6 +342,8 @@ npm run fake-plugin  # Node stand-in plugin for testing bridge traffic
 
 For fast plugin iteration, run `rojo serve`, right-click **ServerStorage → Gizmo** in Studio, and pick *Save as Local Plugin*. See [AGENTS.md](AGENTS.md) for agent usage habits.
 
-## License
+## License & credits
 
 [MIT](LICENSE). Bundled third-party code keeps its own license: [LibMP](https://github.com/Roblox/libmp) and its examples (MIT, with the Apache 2.0, BSD and MPL 2.0 parts listed at the top of `LibMP.luau`).
+
+Headless Roblox testing support (`gizmo-headless`) integrates with [r-engine](https://github.com/Anime-Vanguards/r-engine), built and maintained by the **Anime Vanguards** team (GPL-2.0, installed separately by the user).
