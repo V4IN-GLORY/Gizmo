@@ -6,7 +6,7 @@ import { join } from "node:path";
 import WebSocket from "ws";
 
 const dir = mkdtempSync(join(tmpdir(), "gizmo-http-peer-"));
-process.env.GIZMO_STATE_DIR = dir;
+process.env.GIZMO_HOME = dir;
 process.env.GIZMO_PORT = "18791";
 
 const { loadOrCreateToken } = await import("../dist/auth.js");

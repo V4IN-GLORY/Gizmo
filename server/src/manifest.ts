@@ -43,10 +43,6 @@ export class Manifest {
 		this.save();
 	}
 
-	get(placeId: string): ManifestEntry | undefined {
-		return this.entries.get(placeId);
-	}
-
 	all(): ReadonlyMap<string, ManifestEntry> {
 		return this.entries;
 	}

@@ -1,9 +1,9 @@
 --!strict
 --!optimize 2
 
--- The panel's whole visual system. Two token sheets (one per Studio theme) hold the values;
--- one rule sheet holds the rules and derives from whichever theme is live. Connection state is
--- a single attribute write -- every rule referencing $Signal re-resolves and eases there itself.
+-- The panel's whole visual system. One token sheet holds the palette and shared values; one rule
+-- sheet holds the rules and derives from it. Connection state is a single attribute write -- every
+-- rule referencing $Signal re-resolves and eases there itself.
 
 local FONT_UI = "rbxasset://fonts/families/BuilderSans.json"
 local FONT_MONO = "rbxasset://fonts/families/RobotoMono.json"
@@ -34,19 +34,6 @@ local DARK = {
 	SignalFault = Color3.fromHex("FF6B5E"),
 }
 
-local LIGHT = {
-	Ground = Color3.fromHex("F4F5F6"),
-	Raised = Color3.fromHex("FFFFFF"),
-	HairlineStrong = Color3.fromHex("CBD1D5"),
-	Ink = Color3.fromHex("14171A"),
-	InkDim = Color3.fromHex("5C666E"),
-	InkFaint = Color3.fromHex("7A848C"),
-	SignalIdle = Color3.fromHex("9AA3AA"),
-	SignalWork = Color3.fromHex("B77A16"),
-	SignalLive = Color3.fromHex("1F9E68"),
-	SignalFault = Color3.fromHex("D4362A"),
-}
-
 local EASE = TweenInfo.new(0.22, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
 local EASE_FAST = TweenInfo.new(0.12, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
 
@@ -56,9 +43,8 @@ local BASE, ROLE, STATE, OFF = 0, 10, 20, 30
 
 local Style = {}
 
-local sheets: { style: StyleSheet, dark: StyleSheet, light: StyleSheet }? = nil
+local sheets: { style: StyleSheet, tokens: StyleSheet }? = nil
 local signalName = "Idle"
-local dark = true
 
 local function tokenSheet(name: string, palette: { [string]: any }, container: Instance): StyleSheet
 	local sheet = Instance.new("StyleSheet")
@@ -76,13 +62,12 @@ end
 -- The sheets live inside the tree they style, so the panel carries its own styling wherever it
 -- is mounted and a single Destroy on the root takes the whole thing with it.
 local function build(container: Instance)
-	local darkSheet = tokenSheet("GizmoDarkTokens", DARK, container)
-	local lightSheet = tokenSheet("GizmoLightTokens", LIGHT, container)
+	local tokens = tokenSheet("GizmoTokens", DARK, container)
 
 	local style = Instance.new("StyleSheet")
 	style.Name = "GizmoStyle"
 	style.Parent = container
-	style:SetDerives({ darkSheet })
+	style:SetDerives({ tokens })
 
 	local function rule(selector: string, priority: number, props: { [string]: any }): StyleRule
 		local r = Instance.new("StyleRule")
@@ -203,7 +188,7 @@ local function build(container: Instance)
 	local disclosureHover = rule("#Disclosure:Hover", STATE, { TextColor3 = "$Ink" })
 	disclosureHover:SetPropertyTransition("TextColor3", EASE_FAST)
 
-	sheets = { style = style, dark = darkSheet, light = lightSheet }
+	sheets = { style = style, tokens = tokens }
 end
 
 local function applySignal()
@@ -211,8 +196,7 @@ local function applySignal()
 	if not live then
 		return
 	end
-	live.dark:SetAttribute("Signal", DARK["Signal" .. signalName])
-	live.light:SetAttribute("Signal", LIGHT["Signal" .. signalName])
+	live.tokens:SetAttribute("Signal", DARK["Signal" .. signalName])
 end
 
 -- Creates the sheets on first call, then links them to `root` and everything beneath it.
@@ -237,10 +221,8 @@ function Style.SetCompact(isCompact: boolean)
 	end
 	local monoSize = if isCompact then 12 else SHARED.SizeMono
 	local bodySize = if isCompact then 12 else SHARED.SizeBody
-	live.dark:SetAttribute("SizeMono", monoSize)
-	live.light:SetAttribute("SizeMono", monoSize)
-	live.dark:SetAttribute("SizeBody", bodySize)
-	live.light:SetAttribute("SizeBody", bodySize)
+	live.tokens:SetAttribute("SizeMono", monoSize)
+	live.tokens:SetAttribute("SizeBody", bodySize)
 end
 
 -- `name` is one of Idle, Work, Live, Fault.
@@ -252,28 +234,13 @@ function Style.SetSignal(name: string)
 	applySignal()
 end
 
-function Style.SetTheme(isDark: boolean)
-	local live = sheets
-	if not live then
-		dark = isDark
-		return
-	end
-	if dark == isDark then
-		return
-	end
-	dark = isDark
-
-	live.style:SetDerives({ if isDark then live.dark else live.light })
-end
-
 function Style.Destroy()
 	local live = sheets
 	if not live then
 		return
 	end
 	live.style:Destroy()
-	live.dark:Destroy()
-	live.light:Destroy()
+	live.tokens:Destroy()
 	sheets = nil
 end
 

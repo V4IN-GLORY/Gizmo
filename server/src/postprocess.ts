@@ -88,7 +88,6 @@ interface Outcome {
 	mimeType?: string;
 }
 
-/** Writes the image and returns a line to append to the tool's own output, plus the bytes. */
 /** Publishes a PNG as a Roblox Image asset: one Render wrote earlier, or pixels sent along. */
 async function uploadDirective(directive: Directive): Promise<Outcome> {
 	let stored = "";

@@ -4,15 +4,14 @@ import { join, resolve } from "node:path";
 import { config } from "./config.js";
 
 export const LIB_NAME_RE = /^[A-Z][A-Za-z0-9_]{0,31}$/;
-export const MAX_LIBS_PER_PLACE = 32;
-export const MAX_LIB_BYTES_PER_PLACE = 256 * 1024;
+const MAX_LIBS_PER_PLACE = 32;
+const MAX_LIB_BYTES_PER_PLACE = 256 * 1024;
 
 export interface StoredLib {
 	name: string;
 	source: string;
 	hash: string;
 	exports: string[];
-	lastUsed: number;
 }
 
 export interface LibPayload {
@@ -86,7 +85,6 @@ export class LibStore {
 					source,
 					hash: hashSource(source),
 					exports: Array.isArray(savedExports[name]) ? savedExports[name]! : [],
-					lastUsed: Date.now(),
 				});
 			}
 		} catch {
@@ -119,7 +117,6 @@ export class LibStore {
 			source,
 			hash: hashSource(source),
 			exports,
-			lastUsed: Date.now(),
 		};
 		// Re-insert so Map iteration order tracks recency for LRU eviction
 		map.delete(name);
@@ -176,7 +173,6 @@ export class LibStore {
 		for (const [name, lib] of map) {
 			if (shipped.get(name) !== lib.hash) {
 				toShip[name] = { hash: lib.hash, source: lib.source };
-				lib.lastUsed = Date.now();
 			}
 		}
 		for (const name of shipped.keys()) {

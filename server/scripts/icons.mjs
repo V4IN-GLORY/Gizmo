@@ -23,7 +23,6 @@ const { BUILTIN_IO_FORMATS, FigmaAPI, IORegistry, computeAllLayouts, createSVGNo
 const { prepareGraphFonts } = await import(pathToFileURL(require.resolve("@open-pencil/core/text")).href);
 
 const DESIGN = 1024; // frame's long side in the document; export scale 4 makes the 4096 asset
-const INSET = 0.08; // fraction of a square frame left clear on each side
 const PLATE_INSET = 0.03; // a plate's edge strokes would otherwise grow the export past the frame
 const EXPORT_SCALE = 4;
 
@@ -55,13 +54,12 @@ const page = figma.currentPage;
 const frames = [];
 let x = 0;
 for (const [name, source] of Object.entries(spec.icons)) {
-	// Iconify sets width/height to 1em, which the importer reads as a 1x1 frame; the viewBox is the size.
+	// Strip width/height so the importer sizes from viewBox.
 	const svg = svgFor(source).replace(/\s(width|height)="[^"]*"/g, "");
-	const square = !source.endsWith(".svg");
 	const [, , vw, vh] = (svg.match(/viewBox="([^"]+)"/)?.[1] ?? "0 0 24 24").split(/\s+/).map(Number);
 	const long = Math.max(vw, vh);
-	const w = square ? DESIGN : Math.round((DESIGN * vw) / long);
-	const h = square ? DESIGN : Math.round((DESIGN * vh) / long);
+	const w = Math.round((DESIGN * vw) / long);
+	const h = Math.round((DESIGN * vh) / long);
 
 	const frame = figma.createFrame();
 	frame.name = name;
@@ -89,8 +87,7 @@ for (const [name, source] of Object.entries(spec.icons)) {
 			child.strokes = child.strokes.map((stroke) => ({ ...stroke, opacity }));
 		}
 	});
-	const inset = square ? INSET : PLATE_INSET;
-	const scale = (DESIGN * (1 - 2 * inset)) / long;
+	const scale = (DESIGN * (1 - 2 * PLATE_INSET)) / long;
 	node.rescale(scale);
 	node.x = (w - node.width) / 2;
 	node.y = (h - node.height) / 2;

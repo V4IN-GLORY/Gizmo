@@ -5,7 +5,7 @@ import type { Surface } from "./image.js";
  * HUD readout uses; anything else draws as a blank. Good enough to read a label, not a font.
  */
 
-export const GLYPHS: Record<string, string[]> = {
+const GLYPHS: Record<string, string[]> = {
 	A: ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
 	B: ["11110", "10001", "11110", "10001", "10001", "10001", "11110"],
 	C: ["01111", "10000", "10000", "10000", "10000", "10000", "01111"],
@@ -69,7 +69,7 @@ export const GLYPHS: Record<string, string[]> = {
 	"|": ["00100", "00100", "00100", "00100", "00100", "00100", "00100"],
 };
 
-export const GLYPH_WIDTH = 6;
+const GLYPH_WIDTH = 6;
 export const GLYPH_HEIGHT = 7;
 
 export function textWidth(text: string, scale: number): number {

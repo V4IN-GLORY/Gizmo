@@ -344,4 +344,4 @@ For fast plugin iteration, run `rojo serve`, right-click **ServerStorage → Giz
 
 ## License
 
-[MIT](LICENSE). Bundled third-party code keeps its own license: [LibMP](https://github.com/Roblox/libmp) and its examples (MIT, with the Apache 2.0, BSD and MPL 2.0 parts listed at the top of `LibMP.luau`), plus Vide and UI Labs under `Packages/`.
+[MIT](LICENSE). Bundled third-party code keeps its own license: [LibMP](https://github.com/Roblox/libmp) and its examples (MIT, with the Apache 2.0, BSD and MPL 2.0 parts listed at the top of `LibMP.luau`).

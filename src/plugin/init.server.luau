@@ -195,7 +195,10 @@ button.Click:Connect(function()
 	widget.Enabled = not widget.Enabled
 end)
 
-plugin.Unloading:Connect(Bridge.Disconnect)
+plugin.Unloading:Connect(function()
+	Bridge.Disconnect()
+	Panel.Destroy()
+end)
 
 if token and token ~= "" then
 	connect()

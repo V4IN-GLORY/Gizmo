@@ -27,7 +27,7 @@ interface Mount {
  * file against itself, and it's short enough to reimplement exactly in Luau — which matters more
  * than the hash being good, since both sides have to agree byte for byte.
  */
-export function fnv1a(text: string): number {
+function fnv1a(text: string): number {
 	let hash = 2166136261;
 	for (let index = 0; index < text.length; index++) {
 		hash ^= text.charCodeAt(index) & 0xff;
@@ -37,7 +37,7 @@ export function fnv1a(text: string): number {
 }
 
 /** Line endings and a trailing newline are the editor's business, not a real difference. */
-export function normalize(text: string): string {
+function normalize(text: string): string {
 	return text.replace(/\r\n/g, "\n").replace(/\s+$/, "");
 }
 
@@ -49,7 +49,7 @@ const SUFFIXES: Record<string, string[]> = {
 };
 
 /** Finds default.project.json by walking up from the working directory. */
-export function findProject(): string | undefined {
+function findProject(): string | undefined {
 	if (process.env.GIZMO_PROJECT) return resolve(process.env.GIZMO_PROJECT);
 
 	let dir = process.cwd();
@@ -66,7 +66,7 @@ export function findProject(): string | undefined {
  * The `$path` mounts out of a Rojo project, which is all that's needed to answer "does Studio
  * still agree with the repo". Nothing else in the project file matters here.
  */
-export class RojoMap {
+class RojoMap {
 	private readonly mounts: Mount[] = [];
 
 	constructor(readonly projectPath: string) {

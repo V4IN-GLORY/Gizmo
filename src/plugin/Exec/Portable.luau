@@ -143,10 +143,6 @@ function Portable.RestoreArgs(captured: { any }): ({ any }, number)
 	return out, count
 end
 
-Portable.Capture = function(value: any): any
-	return capture(value, 0)
-end
-
 -- What an argument *is*, in one word, for a report. Reads off the captured form so it works on
 -- arguments that came from another DataModel.
 function Portable.Describe(entry: any): string

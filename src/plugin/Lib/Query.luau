@@ -43,7 +43,7 @@ local function readProperty(instance: any, propertyName: string): any
 end
 
 -- The editor's text includes edits not yet committed to Source; outside Studio only Source exists.
-function Query.Source(script: LuaSourceContainer): string
+local function readSource(script: LuaSourceContainer): string
 	local editorRead: boolean, editorSource: any = pcall(readEditorSource, script)
 	if editorRead and type(editorSource) == "string" then return editorSource end
 	local savedRead: boolean, savedSource: any = pcall(readSavedSource, script)
@@ -64,7 +64,7 @@ local COMPUTED_FIELDS: { [string]: FieldReader } = {
 	end;
 	lines = function(instance: Instance): any
 		if not instance:IsA("LuaSourceContainer") then return nil end
-		return countLines(Query.Source(instance :: LuaSourceContainer))
+		return countLines(readSource(instance :: LuaSourceContainer))
 	end;
 }
 
@@ -148,7 +148,7 @@ end
 
 -- Lines matching a Lua pattern, as "lineNumber: text".
 function Query.Grep(target: LuaSourceContainer | string, pattern: string): { string }
-	local source: string = if type(target) == "string" then target else Query.Source(target)
+	local source: string = if type(target) == "string" then target else readSource(target)
 	local matches: { string } = {}
 	for lineNumber: number, line: string in string.split(source, "\n") do
 		if not string.find(line, pattern) then continue end

@@ -104,7 +104,6 @@ export type ToolResult = {
 
 /** JSON-RPC error codes. -32000 and below are ours. */
 export const enum GizmoErrorCode {
-	ParseError = -32700,
 	InvalidRequest = -32600,
 	MethodNotFound = -32601,
 	InvalidParams = -32602,
@@ -119,8 +118,6 @@ export const enum GizmoErrorCode {
 /** WebSocket close codes used on a rejected handshake. */
 export const enum GizmoCloseCode {
 	PolicyViolation = 1008,
-	/** A single message exceeded the size cap. `ws` sends this for us. */
-	MessageTooBig = 1009,
 	Superseded = 4000,
 }
 

@@ -137,7 +137,7 @@ local function closeLongBracket(source: string, from: number, level: number): nu
 	return stop or #source
 end
 
-function LuauScan.Tokenize(source: string): { Token }
+local function tokenize(source: string): { Token }
 	local tokens: { Token } = {}
 	local index = 1
 	local length = #source
@@ -379,7 +379,7 @@ local function connectedTo(tokens: { Token }, at: number): string?
 end
 
 function LuauScan.Scan(source: string): Scan
-	local tokens = LuauScan.Tokenize(source)
+	local tokens = tokenize(source)
 	local blocks: { Block } = {}
 	local blockOf: { number? } = table.create(#tokens)
 	local stack: { number } = {}

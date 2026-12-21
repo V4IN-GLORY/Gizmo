@@ -19,7 +19,7 @@ export interface RurRenderResult {
 }
 
 /** Resolves the installed rur-native binary, or null if not available. */
-export function findRurBinary(): string | null {
+function findRurBinary(): string | null {
 	const envBin = process.env.RUR_NATIVE_BIN;
 	if (envBin && existsSync(envBin)) return envBin;
 

@@ -14,7 +14,7 @@ import {
 	type ToolResult,
 } from "../protocol.js";
 
-export class GizmoError extends Error {
+class GizmoError extends Error {
 	constructor(readonly code: GizmoErrorCode, message: string) {
 		super(message);
 	}

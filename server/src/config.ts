@@ -1,10 +1,10 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-export const DEFAULT_PORT = 8791;
-export const DEFAULT_CALL_TIMEOUT_MS = 30_000;
-export const DEFAULT_CODE_TIMEOUT_MS = 120_000;
-export const DEFAULT_MAX_MESSAGE_MB = 8;
+const DEFAULT_PORT = 8791;
+const DEFAULT_CALL_TIMEOUT_MS = 30_000;
+const DEFAULT_CODE_TIMEOUT_MS = 120_000;
+const DEFAULT_MAX_MESSAGE_MB = 8;
 
 const stateDir = process.env.GIZMO_HOME ?? join(homedir(), ".gizmo");
 
