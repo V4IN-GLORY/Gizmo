@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { homedir } from "node:os";
+import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { log } from "./config.js";
@@ -105,7 +106,10 @@ export async function applyServerUpdate(approved: string): Promise<string> {
 	try {
 		await git("merge", "--ff-only", approved);
 		// Root `prepare` builds the server and the plugin; --ignore-scripts would skip it.
-		await run("npm", ["ci", "--no-audit", "--no-fund"], { cwd: ROOT, timeout: 300_000, shell: process.platform === "win32", windowsHide: true });
+		// Same bare PATH problem as git above: npm sits beside this node, and rojo is usually Rokit's.
+		const PATH = [dirname(process.execPath), process.env.PATH, join(homedir(), ".rokit", "bin")].filter(Boolean).join(delimiter);
+		const env = process.platform === "win32" ? process.env : { ...process.env, PATH };
+		await run("npm", ["ci", "--no-audit", "--no-fund"], { cwd: ROOT, env, timeout: 300_000, shell: process.platform === "win32", windowsHide: true });
 	} finally {
 		applying = false;
 	}

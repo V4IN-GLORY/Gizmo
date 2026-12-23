@@ -2,6 +2,7 @@ import { execFile } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
+import { receiveFrameStrip, stitchTiles, writeSheet } from "./capture-pixels.js";
 import { config, log } from "./config.js";
 
 const execFileAsync = promisify(execFile);
@@ -234,11 +235,17 @@ export function framePath(batchId: string, angle: unknown): string {
 	return join(viewsDir(), `${batchId}_${fileName}.png`);
 }
 
+/** How the plugin should hand frames over: the server grabs the window, or Studio sends the pixels. */
+export function captureMethod(): "window" | "pixels" {
+	return process.platform === "win32" ? "window" : "pixels";
+}
+
 export async function captureStudioFrame(directive: Record<string, unknown>): Promise<string> {
-	if (process.platform !== "win32") {
-		return "[capture_view unsupported on this platform — requires Windows Studio]";
-	}
 	const batchId = safeSegment(directive.batchId, `batch-${Date.now()}`);
+	if (captureMethod() === "pixels") {
+		if (directive.pixels === undefined) return "[capture_view needs a newer Gizmo plugin here — update it from the Studio panel]";
+		return receiveFrameStrip(directive, framePath(batchId, directive.angle));
+	}
 	const titleHint = typeof directive.placeName === "string" ? directive.placeName.slice(0, 64) : "";
 	const outPath = framePath(batchId, directive.angle);
 
@@ -265,9 +272,6 @@ export async function captureStudioFrame(directive: Record<string, unknown>): Pr
 export async function stitchContactSheet(
 	directive: Record<string, unknown>,
 ): Promise<{ text: string; png?: Buffer; mimeType?: string }> {
-	if (process.platform !== "win32") {
-		return { text: "[capture_view unsupported on this platform — requires Windows Studio]" };
-	}
 	const batchId = safeSegment(directive.batchId, "");
 	const rawAngles = Array.isArray(directive.angles) ? directive.angles : [];
 	const maxSide = typeof directive.maxSide === "number" ? Math.max(384, Math.min(Math.floor(directive.maxSide), 8000)) : 2048;
@@ -286,6 +290,19 @@ export async function stitchContactSheet(
 	}
 	if (tiles.length === 0) {
 		return { text: "[capture_view produced no frames — check that Roblox Studio is visible and not minimized]" };
+	}
+
+	const missingNote = missing.length > 0 ? ` [missing views: ${missing.join(", ")}]` : "";
+	if (captureMethod() === "pixels") {
+		try {
+			const sheet = stitchTiles(tiles, maxSide);
+			const { path, bytes, mimeType } = await writeSheet(sheet, join(viewsDir(), name));
+			const size = `${sheet.width} x ${sheet.height}, ${Math.round(bytes.length / 1024)} KB`;
+			log(`stitched contact sheet ${path} (${size})`);
+			return { text: `[wrote ${tiles.length}-view contact sheet (${size}) to ${path}]${missingNote}`, png: bytes, mimeType };
+		} catch (err) {
+			return { text: `[capture_view stitch failed: ${cleanStderr(err)}]` };
+		}
 	}
 
 	const sheetPath = join(viewsDir(), `${name}.jpg`);
@@ -307,7 +324,7 @@ export async function stitchContactSheet(
 		const dims = stdout.trim();
 		log(`stitched contact sheet ${sheetPath} (${dims}, ${Math.round(img.length / 1024)} KB)`);
 		return {
-			text: `[wrote ${tiles.length}-view contact sheet (${dims}, ${Math.round(img.length / 1024)} KB) to ${sheetPath}]${missing.length > 0 ? ` [missing views: ${missing.join(", ")}]` : ""}`,
+			text: `[wrote ${tiles.length}-view contact sheet (${dims}, ${Math.round(img.length / 1024)} KB) to ${sheetPath}]${missingNote}`,
 			png: img,
 			mimeType: "image/jpeg",
 		};
