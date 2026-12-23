@@ -263,7 +263,7 @@ Every tool is callable as `await gizmo.<name>(args)` in Code Mode (or directly i
 | `query` | Single-call structured Edit-mode query across roots (`class`, `fields`, `exclude`, `scope`, `count`). |
 | `run_luau` | Runs Luau in Edit mode or a live playtest server/client, returning structured JSON values and capped prints (`gizmo.Make`, `gizmo.Scene.Lint`, `gizmo.lib`, `gizmo.state`). |
 | `define` / `libs` | Persist reusable Luau module(s) per place as `gizmo.lib.<Name>` across turns (`{ name, source }` or batch `{ libs }`). |
-| `capture_view` | Captures 1–6 preset or custom 3D camera angles (exterior or interior) into a single high-res labeled JPEG contact sheet (Windows Studio). |
+| `capture_view` | Captures 1–6 preset or custom 3D camera angles (exterior or interior) into a single high-res labeled JPEG contact sheet (Windows and macOS). |
 | `get_tree` | Indented instance tree under one or more roots, collapsing repeated siblings. |
 | `search_scripts` | Luau pattern search across scripts, plus optional `drift: true` Studio-vs-disk diff. |
 | `count_lines` | Script line counts (largest first) with a hot-loop indicator. |

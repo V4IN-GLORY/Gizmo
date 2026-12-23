@@ -9019,10 +9019,14 @@ return Tool
 
 -- Captures 1–6 angles of a 3D target (or the whole workspace) in Roblox Studio and stitches them
 -- into a single compact contact sheet on the Gizmo server, cutting vision-token cost vs. separate
--- screenshots. Drives CurrentCamera on the plugin side; the server grabs Studio's window via
--- PrintWindow and crops to temporary 4x4 corner markers in CoreGui.
+-- screenshots. Drives CurrentCamera on the plugin side. On Windows the server grabs Studio's window
+-- via PrintWindow and crops to temporary 4x4 corner markers in CoreGui; elsewhere Studio takes the
+-- screenshot itself and sends the pixels.
 
+local AssetService = game:GetService("AssetService")
+local CaptureService = game:GetService("CaptureService")
 local CoreGui = game:GetService("CoreGui")
+local EncodingService = game:GetService("EncodingService")
 local HttpService = game:GetService("HttpService")
 local RunService = game:GetService("RunService")
 local Selection = game:GetService("Selection")
@@ -9046,6 +9050,8 @@ local ANGLE_DIRS: { [string]: Vector3 } = {
 }
 
 local FRAME_TIMEOUT = 5
+-- Raw RGBA per message. Base64 adds a third, which stays well under the server's 8 MB limit.
+local MAX_STRIP_BYTES = 3 * 1024 * 1024
 local VIEW_FROZEN = "Studio's 3D view isn't drawing frames, so there is nothing to capture. Retrying won't help. "
 	.. "Ask the user to click inside the 3D view, or to save and restart Studio if it stays frozen. run_luau checks still work."
 
@@ -9053,7 +9059,7 @@ local Tool = {}
 
 Tool.Definition = {
 	name = "capture_view",
-	description = "Captures 1-6 3D viewport angles (preset directions around a target OR custom {name, pos, lookAt, fov?} cameras) and stitches them into ONE high-res labeled JPEG contact sheet (default 2048px, up to 8000px). Restores camera and selection afterwards. Windows Studio only (window must not be minimized).",
+	description = "Captures 1-6 3D viewport angles (preset directions around a target OR custom {name, pos, lookAt, fov?} cameras) and stitches them into ONE high-res labeled JPEG contact sheet (default 2048px, up to 8000px). Restores camera and selection afterwards. Studio must not be minimized.",
 	inputSchema = {
 		type = "object",
 		properties = {
@@ -9167,6 +9173,57 @@ local function framesDrawn(count: number): boolean
 	return drawn >= count
 end
 
+-- Sends the viewport as Studio itself sees it, top to bottom. The outcome matches a window grab's:
+-- "ok:<path>", or what went wrong.
+local function postPixels(batchId: string, angle: string): (boolean, string)
+	local contentId: string? = nil
+	CaptureService:CaptureScreenshot(function(id: string): ()
+		contentId = id
+	end)
+	local startedAt: number = os.clock()
+	while not contentId and os.clock() - startedAt < FRAME_TIMEOUT do
+		RunService.Heartbeat:Wait()
+	end
+	if not contentId then
+		return false, VIEW_FROZEN
+	end
+
+	local loaded, image = pcall(function(): EditableImage
+		return AssetService:CreateEditableImageAsync(Content.fromUri(contentId :: string))
+	end)
+	if not loaded then
+		return false, `couldn't read the screenshot: {image}`
+	end
+
+	local size = image.Size
+	local stripRows = math.max(1, MAX_STRIP_BYTES // (size.X * 4))
+	local sent, okPost, outcome = pcall(function(): (boolean, string)
+		local ok, reply = false, "empty screenshot"
+		for row = 0, size.Y - 1, stripRows do
+			local rows = math.min(stripRows, size.Y - row)
+			local pixels = image:ReadPixelsBuffer(Vector2.new(0, row), Vector2.new(size.X, rows))
+			ok, reply = Bridge.Post({
+				kind = "capture_frame",
+				batchId = batchId,
+				angle = angle,
+				width = size.X,
+				height = size.Y,
+				row = row,
+				pixels = buffer.tostring(EncodingService:Base64Encode(pixels)),
+			})
+			if not ok or reply ~= "more" then
+				break
+			end
+		end
+		return ok, reply
+	end)
+	image:Destroy()
+	if not sent then
+		return false, tostring(okPost)
+	end
+	return okPost, outcome
+end
+
 type CameraSpec = {
 	name: string,
 	pos: { number },
@@ -9264,7 +9321,10 @@ function Tool.Run(arguments: { target: string?, angles: { string }?, cameras: { 
 	local savedFov = camera.FieldOfView
 	local savedSelection = Selection:Get()
 	local batchId = string.gsub(HttpService:GenerateGUID(false), "-", ""):sub(1, 12)
-	local markers = createCornerMarkers()
+	-- A server from before this question existed doesn't say "pixels", and gets the window grab it expects.
+	local okMethod, method = Bridge.Post({ kind = "capture_method" })
+	local sendsPixels = okMethod and method == "pixels"
+	local markers = if sendsPixels then nil else createCornerMarkers()
 	local errors: { string } = {}
 	local capturedAngles: { string } = {}
 
@@ -9276,12 +9336,17 @@ function Tool.Run(arguments: { target: string?, angles: { string }?, cameras: { 
 			camera.CFrame = CFrame.lookAt(shot.pos, shot.lookAt)
 			camera.Focus = CFrame.new(shot.lookAt)
 			if not framesDrawn(2) then error(VIEW_FROZEN, 0) end
-			local okPost, outcome = Bridge.Post({
-				kind = "capture_frame",
-				batchId = batchId,
-				angle = shot.name,
-				placeName = game.Name,
-			})
+			local okPost, outcome
+			if sendsPixels then
+				okPost, outcome = postPixels(batchId, shot.name)
+			else
+				okPost, outcome = Bridge.Post({
+					kind = "capture_frame",
+					batchId = batchId,
+					angle = shot.name,
+					placeName = game.Name,
+				})
+			end
 			if okPost and string.sub(outcome, 1, 3) == "ok:" then
 				table.insert(capturedAngles, shot.name)
 			else
@@ -9291,7 +9356,9 @@ function Tool.Run(arguments: { target: string?, angles: { string }?, cameras: { 
 	end)
 
 	pcall(function()
-		markers:Destroy()
+		if markers then
+			markers:Destroy()
+		end
 	end)
 	camera.FieldOfView = savedFov
 	camera.CameraType = savedType

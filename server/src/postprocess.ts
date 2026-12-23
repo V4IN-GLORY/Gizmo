@@ -3,7 +3,7 @@ import { join, resolve } from "node:path";
 import { config, log } from "./config.js";
 import type { ToolResult, ToolResultContent } from "./protocol.js";
 import { encodePng, pngSize, rasterize, type Recording } from "./image.js";
-import { captureStudioFrame, stitchContactSheet } from "./capture.js";
+import { captureMethod, captureStudioFrame, stitchContactSheet } from "./capture.js";
 import { renderUiWithRur, type RurUiDirective } from "./rur.js";
 import { renderUiScene, type UiScene } from "./ui.js";
 import { rememberAsset, storeApiKey, uploadImage } from "./upload.js";
@@ -133,6 +133,7 @@ async function finish(directive: Directive): Promise<Outcome> {
 	if (directive.kind === "gprx") return writeCapture(directive);
 	if (directive.kind === "file") return writeFile(directive);
 	if (directive.kind === "upload") return uploadDirective(directive);
+	if (directive.kind === "capture_method") return { text: captureMethod() };
 	if (directive.kind === "capture_frame") return { text: await captureStudioFrame(directive) };
 	if (directive.kind === "view") return stitchContactSheet(directive);
 	if (directive.kind !== "png" && directive.kind !== "ui") {
