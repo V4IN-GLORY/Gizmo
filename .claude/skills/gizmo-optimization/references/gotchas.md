@@ -44,12 +44,6 @@ Open this reference when a result looks wrong.
   non-yielding pieces separately.
 - **Numbers look impossibly small** → the function early-returned on your fake data. Check the
   section labels inside it ran (`n` > 0).
-- **`vm: "game"` fails with `payload must be a ModuleScript`** → the game-VM bridge is unavailable
-  in this build. Use `context = "server"` / `"client"` with the default plugin VM instead: instance
-  reads, property reads/writes and `os.clock()` micro-benchmarks all work there. What you lose is
-  the shared `require` cache and the game’s `_G` — a `_G.X` read in that context returns nil even
-  when the game has set it, so never conclude "this global is nil, so that line errors every frame"
-  from there.
 - **`run_luau` cancels at 10 s unless you pass `timeoutSeconds` (max 60)** → "the snippet was still running after 10s and was cancelled".
   Split long measurements — sample 6 s twice rather than 12 s once — and return the uptime with the
   numbers so the halves still line up on the same x-axis.

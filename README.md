@@ -328,9 +328,99 @@ Run `gizmo.status()` first — it shows who owns the bridge port, which places a
 - **Stale bridge:** Run `node server/dist/index.js --stop-bridge` and let the next MCP call spawn a fresh one.
 - **Updates say `not a git clone` or `git not on PATH`:** Install from a git clone rather than `npx`, and set `GIZMO_GIT` if your MCP client strips `PATH`.
 
-## Adding a tool & developing
+## Writing a custom tool
 
-Drop a `ModuleScript` under `src/plugin/Tools/` returning `Definition` and `Run` — the plugin loads it automatically. See [Print.luau](src/plugin/Tools/Print.luau) and [docs/protocol.md](docs/protocol.md), then rebuild with `npm --prefix server run build:plugin`.
+The Gizmo server has no hardcoded list of plugin tools — the Studio plugin loads every `ModuleScript` under `src/plugin/Tools/` automatically and registers them on connect. You don't need to touch any TypeScript. Once loaded, your tool immediately works in both Code Mode (`await gizmo.<name>(args)` + `gizmo.help("<name>")`) and Classic Mode.
+
+### 1. Add a `ModuleScript` in `src/plugin/Tools/`
+
+Each tool module exports a `Definition` table and a `Run(arguments)` function. For example, `src/plugin/Tools/ListTagged.luau`:
+
+```luau
+--!strict
+
+local CollectionService = game:GetService("CollectionService")
+
+local Tool = {}
+
+Tool.Definition = {
+	name = "list_tagged",
+	description = "Lists full paths of all instances carrying a CollectionService tag.",
+	inputSchema = {
+		type = "object",
+		properties = {
+			tag = { type = "string", description = "The CollectionService tag to search for." },
+		},
+		required = { "tag" },
+	},
+	outputSchema = {
+		type = "object",
+		properties = {
+			count = { type = "integer" },
+			paths = { type = "array", items = { type = "string" } },
+		},
+	},
+	tags = { title = "List Tagged", readOnly = true, idempotent = true },
+}
+
+function Tool.Run(arguments: { tag: string? })
+	local tag = arguments.tag
+	if type(tag) ~= "string" or tag == "" then
+		return {
+			content = { { type = "text", text = "tag must be a non-empty string" } },
+			isError = true,
+		}
+	end
+
+	local paths: { string } = {}
+	for _, instance in CollectionService:GetTagged(tag) do
+		table.insert(paths, instance:GetFullName())
+	end
+	table.sort(paths)
+
+	local summary = if #paths > 0 then table.concat(paths, "\n") else `(no instances tagged "{tag}")`
+	return {
+		content = { { type = "text", text = `{#paths} instance(s) with tag "{tag}":\n{summary}` } },
+		structuredContent = { count = #paths, paths = paths },
+	}
+end
+
+return Tool
+```
+
+### 2. Schema, tags & return rules
+
+- **`name`**: 1–64 chars matching `[A-Za-z0-9_-]`, unique across tools.
+- **`inputSchema`**: Must have `type = "object"` at the root (or `{}` if the tool takes no arguments). `required` must be a list (`{ "tag" }`), not a string. Give every nested object its own `type` and `properties` — Luau encodes a bare `{}` as `[]`.
+- **Argument validation**: The server forwards arguments untouched, so validate inputs in `Run` and return `{ content = { { type = "text", text = "..." } }, isError = true }` for recoverable errors.
+- **Return shape**: Return `{ content = { { type = "text", text = "..." } } }` (plus optional `structuredContent` if you declared `outputSchema`). While prototyping, returning a plain string works too — it's wrapped in a text block automatically. Keep all returned values JSON-encodable (no raw `Instance` references).
+- **`tags`** *(optional)*: `title`, `readOnly`, `destructive`, `idempotent`, `external`. Misspelled tags are rejected loudly. Setting `idempotent = true` also enables automatic server-side `retryKey` deduplication.
+- **`timeoutMs`** *(optional)*: Overrides the default 30s timeout for long-running tools.
+- **Built-in helpers**: Tools can require `script.Parent.Parent.Path` (`Path.Resolve("Workspace.Map")`) to resolve dotted instance paths, or `script.Parent.Parent.Bridge` (`Bridge.Invoke(name, args)`) to call other tools across edit/server/client contexts.
+
+See [Print.luau](src/plugin/Tools/Print.luau) for a minimal annotated template and [docs/protocol.md](docs/protocol.md) for advanced features (`tool/progress`, `place/revision`, `postProcess`, and multi-context routing).
+
+### 3. Build, reload & test
+
+Rebuild `Gizmo.rbxmx`:
+
+```bash
+npm --prefix server run build:plugin
+```
+
+Then copy `Gizmo.rbxmx` into your Studio plugins folder (or click **Update** in the Gizmo panel in Studio). For faster iteration while developing, run `rojo serve`, right-click **ServerStorage → Gizmo** in Studio, and pick *Save as Local Plugin*.
+
+Verify your tool registers and runs without launching an agent:
+
+```bash
+npm --prefix server run probe
+# gizmo> list
+# gizmo> call list_tagged {"tag": "Spawn"}
+```
+
+Once connected, agents can call it directly (`await gizmo.list_tagged({ tag: "Spawn" })` in Code Mode).
+
+## Developing
 
 ```bash
 cd server
@@ -340,7 +430,7 @@ npm run inspect      # official MCP Inspector
 npm run fake-plugin  # Node stand-in plugin for testing bridge traffic
 ```
 
-For fast plugin iteration, run `rojo serve`, right-click **ServerStorage → Gizmo** in Studio, and pick *Save as Local Plugin*. See [AGENTS.md](AGENTS.md) for agent usage habits.
+See [AGENTS.md](AGENTS.md) for agent usage habits.
 
 ## License & credits
 

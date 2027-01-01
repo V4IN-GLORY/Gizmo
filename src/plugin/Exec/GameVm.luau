@@ -248,12 +248,15 @@ function GameVm.Run(source: string): (boolean, string)
 		return false, problem :: string
 	end
 
-	local parent = container()
-	if parent then
-		pcall(syncGameLibs, parent)
+	local parent, containerProblem = container()
+	if not parent then
+		return false, containerProblem :: string
 	end
 
-	local module, refusal = Inject.Module(`return function(gizmo) {source}\nend`)
+	pcall(syncGameLibs, parent)
+
+	-- Parent next to the bridge: game scripts can't access ModuleScripts under CoreGui.
+	local module, refusal = Inject.Module(`return function(gizmo) {source}\nend`, parent)
 	if not module then
 		return false, refusal :: string
 	end

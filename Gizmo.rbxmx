@@ -1418,12 +1418,15 @@ function GameVm.Run(source: string): (boolean, string)
 		return false, problem :: string
 	end
 
-	local parent = container()
-	if parent then
-		pcall(syncGameLibs, parent)
+	local parent, containerProblem = container()
+	if not parent then
+		return false, containerProblem :: string
 	end
 
-	local module, refusal = Inject.Module(`return function(gizmo) {source}\nend`)
+	pcall(syncGameLibs, parent)
+
+	-- Parent next to the bridge: game scripts can't access ModuleScripts under CoreGui.
+	local module, refusal = Inject.Module(`return function(gizmo) {source}\nend`, parent)
 	if not module then
 		return false, refusal :: string
 	end
@@ -1524,12 +1527,13 @@ end
 local INJECTION_DENIED = "Studio won't let Gizmo create scripts, so run_luau can't work. Open the "
 	.. "Plugins ribbon, click Plugin Management, and allow script injection for Gizmo."
 
--- Returns a ModuleScript holding `source`, parented into the scratch folder.
-function Inject.Module(source: string): (ModuleScript?, string?)
+-- Returns a ModuleScript holding `source`, parented into `parent` or the scratch folder in CoreGui.
+function Inject.Module(source: string, parent: Instance?): (ModuleScript?, string?)
 	counter += 1
 	local ok, created = pcall(function()
 		local module = Instance.new("ModuleScript")
-		module.Name = `chunk{counter}`
+		module.Name = if parent then `__GIZMO_Chunk{counter}` else `chunk{counter}`
+		module.Archivable = false
 		module.Source = source
 		return module
 	end)
@@ -1538,7 +1542,7 @@ function Inject.Module(source: string): (ModuleScript?, string?)
 	end
 
 	local module = created :: ModuleScript
-	module.Parent = folder()
+	module.Parent = parent or folder()
 	return module, nil
 end
 

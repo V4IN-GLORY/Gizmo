@@ -47,12 +47,13 @@ end
 local INJECTION_DENIED = "Studio won't let Gizmo create scripts, so run_luau can't work. Open the "
 	.. "Plugins ribbon, click Plugin Management, and allow script injection for Gizmo."
 
--- Returns a ModuleScript holding `source`, parented into the scratch folder.
-function Inject.Module(source: string): (ModuleScript?, string?)
+-- Returns a ModuleScript holding `source`, parented into `parent` or the scratch folder in CoreGui.
+function Inject.Module(source: string, parent: Instance?): (ModuleScript?, string?)
 	counter += 1
 	local ok, created = pcall(function()
 		local module = Instance.new("ModuleScript")
-		module.Name = `chunk{counter}`
+		module.Name = if parent then `__GIZMO_Chunk{counter}` else `chunk{counter}`
+		module.Archivable = false
 		module.Source = source
 		return module
 	end)
@@ -61,7 +62,7 @@ function Inject.Module(source: string): (ModuleScript?, string?)
 	end
 
 	local module = created :: ModuleScript
-	module.Parent = folder()
+	module.Parent = parent or folder()
 	return module, nil
 end
 
